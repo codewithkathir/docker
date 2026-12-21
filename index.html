@@ -4968,7 +4968,7 @@ const WORK = {
   team:[[`Anil (fictional)`,`Platform engineer — cluster, Gateway, GitOps`],[`Priya (fictional)`,`KN Platform tech lead — Dockerfiles, Helm chart`],[`Rahul (fictional)`,`Release manager — approves PROD sync`],[`Meena (fictional)`,`QA lead — E2E on myApp-qa`]]
 };
 
-const COMPOSE_KN Platform = `name: myApp
+const COMPOSE_KN_Platform = `name: myApp
 services:
   web:
     image: registry.kntech.local/myApp/web:1.4.0
@@ -6209,7 +6209,7 @@ function composeCli(args, out) {
   if (sub === 'up') { composeUp(COMPOSE_SCEN || 'healthy', out, () => {}); return; }
   if (sub === 'down') { const n = S.lab.docker.containers.filter(c => c.name.startsWith('myApp-')).length; S.lab.docker.containers = S.lab.docker.containers.filter(c => !c.name.startsWith('myApp-')); out('', `[+] Running ${n + 1}/${n + 1}`); out('', ' ✔ Containers myApp-web-1, myApp-api-1, myApp-mysql-1  Removed'); out('', ' ✔ Network myApp_front, myApp_back                       Removed'); out('l-mu', args.includes('-v') ? ' ✔ Volume myApp_mysql-data Removed' : ' (volume myApp_mysql-data kept — use down -v to delete it)'); if (args.includes('-v')) S.lab.docker.volumes = S.lab.docker.volumes.filter(v => v.name !== 'myApp_mysql-data'); save(); return; }
   if (sub === 'ps') { const l = S.lab.docker.containers.filter(c => c.name.startsWith('myApp-')); if (!l.length) { out('l-mu', 'NAME   IMAGE   SERVICE   STATUS (none — run docker compose up -d)'); return; } table([['NAME', 'SERVICE', 'STATUS', 'PORTS']].concat(l.map(c => [c.name, c.name.split('-')[1], c.status + (c.health ? ` (${c.health})` : ''), c.ports.join(',')]))).forEach(x => out('', x)); return; }
-  if (sub === 'config') { COMPOSE_KN Platform.split('\n').forEach(l => out('', l)); return; }
+  if (sub === 'config') { COMPOSE_KN_Platform.split('\n').forEach(l => out('', l)); return; }
   out('l-er', `compose ${sub || ''}: not supported in simulator (try up -d, down, ps, config)`);
 }
 
@@ -6510,7 +6510,7 @@ function labDockerfile(b) {
   $('#bld').onclick = () => { const cons = $('#bout'); cons.innerHTML = ''; const r = simulateBuild(ta.value, $('#dftag').value.trim()); let k = 0; const step = () => { if (!document.body.contains(cons)) return; if (k < r.lines.length) { const d = document.createElement('div'); d.className = r.lines[k][0]; d.textContent = r.lines[k][1]; cons.appendChild(d); cons.scrollTop = cons.scrollHeight; k++; setTimeout(step, 120); } else { save(); toast(r.ok ? 'Image built (simulated) — try "docker images" in the Docker Terminal' : 'Build failed', r.ok ? 'ok' : 'er'); } }; step(); };
 }
 function labCompose(b) {
-  b.innerHTML = SIM_BANNER + `<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="card"><div class="row between"><h3>compose.yaml — KN Platform stack</h3><span class="tiny muted">read-only example</span></div>${codeBlock(COMPOSE_KN Platform, 'yaml', 'compose.yaml')}</div>
+  b.innerHTML = SIM_BANNER + `<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="card"><div class="row between"><h3>compose.yaml — KN Platform stack</h3><span class="tiny muted">read-only example</span></div>${codeBlock(COMPOSE_KN_Platform, 'yaml', 'compose.yaml')}</div>
   <div><div class="card"><div class="row wrap between"><div class="row wrap"><label class="small"><b>Scenario</b></label><select class="inp" id="cscen"><option value="healthy">Healthy start</option><option value="dbfail">MySQL unhealthy (missing secret)</option><option value="apicrash">API crashes on start</option></select></div><div class="row"><button class="btn pri" id="cup">${ic('play', 'sm')} docker compose up -d</button><button class="btn" id="cdown">${ic('stop', 'sm')} down</button></div></div>
     <div class="grid g3 mt16" id="csvc">${['mysql', 'api', 'web'].map(s => `<div class="stg pending" id="cs-${s}"><div class="sn">SERVICE</div><b>${s}</b><div class="ss" data-s>${ic('clock', 'sm')} Not started</div><div class="tm">${s === 'web' ? 'depends_on api (healthy)' : s === 'api' ? 'depends_on mysql (healthy)' : 'volume mysql-data'}</div></div>`).join('')}</div>
     <div class="row between mt16"><b>Output</b><span class="sim">SIMULATED</span></div><div class="console mt8" id="cout" style="height:230px">Choose a scenario and run "up". Watch depends_on + healthchecks control the start order.</div></div>
