@@ -432,7 +432,7 @@ w:`A container is a normal Linux process that runs with its own isolated view of
 y:`Applications used to break when moved between laptops, test servers and production because each machine had different library versions. Containers ship the environment with the app, so "works on my machine" becomes "works on every machine".`,
 h:`The Linux kernel provides namespaces (what a process can see) and cgroups (how much CPU/memory it can use). A container runtime combines these with a layered image filesystem to start the process in isolation. All containers on a host share the same kernel.`,
 f:[`Image (files)`,`Runtime adds namespaces`,`cgroups limit resources`,`Isolated process`],
-s:`At KN Technologies the INSITE API needs Node.js 22 while an old reporting tool needs Node 16 on the same server. Running each in its own container lets both coexist without conflicts.`,
+s:`At KN Technologies the KN Platform API needs Node.js 22 while an old reporting tool needs Node 16 on the same server. Running each in its own container lets both coexist without conflicts.`,
 st:[`Install Docker (Module 2).`,`Run your first container.`,`List running containers.`,`Look at the processes inside it.`],
 c:`docker run -d --name hello-web -p 8080:80 nginx:1.27-alpine  # start nginx in the background
 docker ps  # list running containers
@@ -471,7 +471,7 @@ w:`Docker is the toolset that made containers easy: a simple CLI, the Dockerfile
 y:`Before Docker, using Linux containers required deep kernel knowledge. Docker standardised build, ship and run, which made containers the default packaging format for modern DevOps.`,
 h:`You describe your app in a Dockerfile, build an image, push it to a registry, and any machine with a container runtime can pull and run it identically.`,
 f:[`Dockerfile`,`docker build`,`docker push`,`docker run anywhere`],
-s:`INSITE developers previously needed a 20-step setup document. Now they run "docker compose up" and have the web, API and MySQL running in two minutes.`,
+s:`KN Platform developers previously needed a 20-step setup document. Now they run "docker compose up" and have the web, API and MySQL running in two minutes.`,
 st:[`Write a Dockerfile for your app.`,`Build and tag an image.`,`Push it to a registry.`,`Run it on another machine.`],
 c:`docker build -t registry.kntech.local/insite/api:1.4.0 .  # build from Dockerfile in current folder
 docker push registry.kntech.local/insite/api:1.4.0  # share via registry (fictional host)
@@ -549,7 +549,7 @@ w:`An image is a read-only template made of layers (files + metadata). A contain
 y:`Confusing them leads to mistakes like editing a running container and expecting the image to change.`,
 h:`Many containers can start from the same image. Each gets its own writable layer; changes there are lost when the container is removed.`,
 f:[`Image (read-only layers)`,`docker run`,`Container = image + writable layer`,`docker rm discards changes`],
-s:`A KN tester changed a config file inside a running INSITE container to test a fix. After a redeploy the change was gone, because the image was unchanged.`,
+s:`A KN tester changed a config file inside a running KN Platform container to test a fix. After a redeploy the change was gone, because the image was unchanged.`,
 st:[`List images.`,`Start two containers from one image.`,`Change a file in one; check the other.`],
 c:`docker images  # templates on this host
 docker run -d --name a nginx:1.27-alpine
@@ -569,7 +569,7 @@ w:`A registry stores and distributes images. Docker Hub is the default public re
 y:`Registries are how images move from your build server to every environment.`,
 h:`An image reference is registry/namespace/repository:tag (or @digest). If no registry is given, Docker uses docker.io; official images live under library/.`,
 f:[`Build`,`Tag with registry name`,`Push`,`Pull on servers`],
-s:`KN uses a private registry registry.kntech.local (fictional) so INSITE images never leave the company network.`,
+s:`KN uses a private registry registry.kntech.local (fictional) so KN Platform images never leave the company network.`,
 st:[`Understand the full name format.`,`Log in.`,`Tag and push.`,`Pull from another host.`],
 c:`docker pull nginx:1.27-alpine  # = docker.io/library/nginx:1.27-alpine
 docker tag nginx:1.27-alpine registry.kntech.local/base/nginx:1.27-alpine  # add registry prefix
@@ -590,7 +590,7 @@ w:`Containers are used for packaging apps, consistent CI build environments, loc
 y:`Seeing the use cases helps you apply containers where they add value and avoid forcing them where they don't.`,
 h:`The same image moves through dev → CI → QA → production; CI agents run builds in containers; Compose spins up dependencies for tests.`,
 f:[`Local dev`,`CI builds`,`Integration tests`,`Production on K8s`],
-s:`INSITE's Jenkins pipeline builds the image, starts MySQL in a container for integration tests, pushes the image, and Kubernetes deploys it.`,
+s:`KN Platform's Jenkins pipeline builds the image, starts MySQL in a container for integration tests, pushes the image, and Kubernetes deploys it.`,
 st:[`Containerise the app.`,`Use containers for test dependencies.`,`Deploy the same image everywhere.`],
 c:`docker run -d --name test-mysql -e MYSQL_ROOT_PASSWORD=demo-only -p 3306:3306 mysql:8.4  # throwaway test DB (demo password)
 npm run test:integration  # tests connect to localhost:3306
@@ -704,7 +704,7 @@ w:`Docker Desktop installs a GUI, the Docker CLI, Engine (in a VM), Compose, Bui
 y:`Most developers start on laptops; Desktop is the easiest way to get a working environment.`,
 h:`Run the installer, accept terms, sign in if required by your organisation, and the docker CLI talks to the Engine in the VM.`,
 f:[`Installer`,`WSL 2 / macOS VM`,`Engine in VM`,`CLI on host`],
-s:`New INSITE developers install Docker Desktop and run the Compose stack on day one.`,
+s:`New KN Platform developers install Docker Desktop and run the Compose stack on day one.`,
 st:[`Enable WSL 2 (Windows).`,`Install Docker Desktop.`,`Open a terminal and run docker version.`,`Adjust CPU/memory in settings.`],
 c:`wsl --install  # Windows: installs WSL 2 (PowerShell as admin)
 wsl --update
@@ -811,7 +811,7 @@ w:`docker run creates and starts a container from an image. If the image isn't l
 y:`It's the single most used Docker command; its options map directly to concepts you'll use in Compose and Kubernetes.`,
 h:`docker run = docker create + docker start (+ attach). The command after the image overrides the image's default CMD.`,
 f:[`Pull if missing`,`Create container`,`Start main process`,`Attach or detach`],
-s:`An INSITE developer runs the API image locally with the right env vars to reproduce a bug from QA.`,
+s:`An KN Platform developer runs the API image locally with the right env vars to reproduce a bug from QA.`,
 st:[`Choose image and tag.`,`Add name, ports, env.`,`Run and check logs.`],
 c:`docker run --name insite-api \\
   -p 3000:3000 \\
@@ -819,7 +819,7 @@ c:`docker run --name insite-api \\
   -e DB_HOST=host.docker.internal \\
   registry.kntech.local/insite/api:1.4.0  # fictional image
 docker run --rm alpine:3.20 echo "one-off command"  # CMD override, auto-remove`,l:`bash`,
-o:`INSITE API listening on :3000 (simulated)
+o:`KN Platform API listening on :3000 (simulated)
 one-off command`,
 m:[`Forgetting -d and blocking the terminal.`,`Putting options after the image name (they become the command).`],
 tr:[[`"docker: invalid reference format".`,`Check image name: lowercase, no spaces, tag after colon.`]],
@@ -872,7 +872,7 @@ w:`-p host:container publishes a container port on the host so outside clients c
 y:`Containers are isolated on internal networks; publishing is how users reach them.`,
 h:`Docker sets up NAT/forwarding rules. You can bind to a specific host IP (127.0.0.1:8080:80) to keep a service local-only.`,
 f:[`Client → host:8080`,`NAT rule`,`container:80`],
-s:`INSITE's MySQL in dev is published only on 127.0.0.1 so other machines on the network can't reach it.`,
+s:`KN Platform's MySQL in dev is published only on 127.0.0.1 so other machines on the network can't reach it.`,
 st:[`Choose host port.`,`Bind IP if needed.`,`Check with docker port.`],
 c:`docker run -d --name web -p 8080:80 nginx:1.27-alpine  # all interfaces
 docker run -d --name db -p 127.0.0.1:3306:3306 -e MYSQL_ROOT_PASSWORD=demo-only mysql:8.4  # localhost only
@@ -891,7 +891,7 @@ w:`-e KEY=value and --env-file pass environment variables to containers; apps re
 y:`The same image is configured differently per environment without rebuilding.`,
 h:`Variables become part of the container's configuration (visible in docker inspect).`,
 f:[`-e / --env-file`,`Container env`,`App reads config`],
-s:`INSITE uses DB_HOST, DB_NAME and LOG_LEVEL env vars; QA and PROD differ only in these values.`,
+s:`KN Platform uses DB_HOST, DB_NAME and LOG_LEVEL env vars; QA and PROD differ only in these values.`,
 st:[`List config the app needs.`,`Put non-secret values in an env file.`,`Pass at run time.`],
 c:`cat > qa.env <<'EOF'
 DB_HOST=qa-mysql.kntech.local
@@ -914,7 +914,7 @@ w:`Containers move through states: created → running → paused → stopped (e
 y:`Graceful shutdown protects data and in-flight requests.`,
 h:`docker stop sends SIGTERM to PID 1 and waits (default 10s) before SIGKILL. Apps must handle SIGTERM.`,
 f:[`created`,`running`,`stopped (exit code)`,`removed`],
-s:`INSITE API dropped requests on deploy because it ignored SIGTERM. Adding graceful shutdown fixed it.`,
+s:`KN Platform API dropped requests on deploy because it ignored SIGTERM. Adding graceful shutdown fixed it.`,
 st:[`Stop gracefully.`,`Check exit code.`,`Start or remove.`],
 c:`docker stop -t 30 insite-api  # SIGTERM, wait up to 30s, then SIGKILL
 docker inspect -f '{{.State.ExitCode}}' insite-api  # 0 = clean, 137 = killed
@@ -952,7 +952,7 @@ w:`docker logs shows a container's stdout/stderr captured by the logging driver.
 y:`Logs are the first tool for understanding crashes.`,
 h:`The json-file driver stores logs on the host; -f follows, --tail limits, --since filters by time, -t adds timestamps.`,
 f:[`App writes stdout`,`Logging driver`,`docker logs`],
-s:`INSITE's API crashed on start; docker logs showed "ECONNREFUSED qa-mysql:3306".`,
+s:`KN Platform's API crashed on start; docker logs showed "ECONNREFUSED qa-mysql:3306".`,
 st:[`Read last lines.`,`Follow live.`,`Filter by time.`],
 c:`docker logs --tail 50 insite-api  # last 50 lines
 docker logs -f --since 10m -t insite-api  # follow, last 10 minutes, with timestamps`,l:`bash`,
@@ -1005,7 +1005,7 @@ w:`--memory, --cpus, --pids-limit and related flags cap a container's resource u
 y:`One runaway container shouldn't starve others on the host.`,
 h:`Exceeding the memory limit triggers the kernel OOM killer for that container (exit 137, OOMKilled=true). CPU limits throttle.`,
 f:[`Set limits`,`cgroups enforce`,`OOM / throttle`],
-s:`A memory leak in INSITE's export worker once froze a whole QA host; now it runs with --memory 512m.`,
+s:`A memory leak in KN Platform's export worker once froze a whole QA host; now it runs with --memory 512m.`,
 st:[`Measure normal usage (docker stats).`,`Set limits with headroom.`,`Watch for OOMKilled.`],
 c:`docker run -d --name worker --memory 512m --memory-swap 512m --cpus 1.5 --pids-limit 200 registry.kntech.local/insite/worker:1.4.0
 docker stats --no-stream worker  # current usage vs limit`,l:`bash`,
@@ -1047,7 +1047,7 @@ w:`An image is a stack of read-only layers. Each filesystem-changing Dockerfile 
 y:`Layers are shared between images and cached during builds, saving disk, bandwidth and build time.`,
 h:`A union filesystem (overlayfs) stacks layers; the container adds a writable layer on top. Deleting a file in a later layer doesn't shrink earlier layers.`,
 f:[`Base layer`,`RUN layer`,`COPY layer`,`Container writable layer`],
-s:`INSITE's image was 1.4 GB because a build step downloaded a 600 MB archive and deleted it in a separate RUN; the data stayed in an earlier layer.`,
+s:`KN Platform's image was 1.4 GB because a build step downloaded a 600 MB archive and deleted it in a separate RUN; the data stayed in an earlier layer.`,
 st:[`Inspect history.`,`Find big layers.`,`Combine create+delete in one RUN.`],
 c:`docker history --no-trunc --format 'table {{.Size}}\\t{{.CreatedBy}}' registry.kntech.local/insite/api:1.4.0  # size per layer`,l:`bash`,
 o:`SIZE      CREATED BY
@@ -1065,7 +1065,7 @@ w:`docker pull downloads an image; docker tag adds another name (reference) to a
 y:`Tagging strategy controls what gets deployed.`,
 h:`Pull fetches the manifest for your platform and missing layers. Tag doesn't copy data; it adds a pointer.`,
 f:[`pull`,`local image ID`,`tag adds names`],
-s:`KN tags each INSITE build with the version, the git SHA and the branch.`,
+s:`KN tags each KN Platform build with the version, the git SHA and the branch.`,
 st:[`Pull a specific version.`,`Tag for your registry.`,`Verify IDs match.`],
 c:`docker pull node:22-alpine
 docker tag registry.kntech.local/insite/api:1.4.0 registry.kntech.local/insite/api:sha-a1b2c3d  # second name, same image ID
@@ -1085,9 +1085,9 @@ w:`A Dockerfile is a text file of instructions (FROM, RUN, COPY, CMD…) that do
 y:`It's the reproducible recipe for your app's environment — reviewed and versioned like code.`,
 h:`docker build sends the build context (folder) to the builder, which runs each instruction, caching results.`,
 f:[`Dockerfile`,`Build context`,`Instructions run`,`Image`],
-s:`The INSITE API Dockerfile lives at backend/Dockerfile and is reviewed in pull requests.`,
+s:`The KN Platform API Dockerfile lives at backend/Dockerfile and is reviewed in pull requests.`,
 st:[`Write Dockerfile.`,`Build with a tag.`,`Run and test.`],
-c:`# backend/Dockerfile (INSITE API, simulation)
+c:`# backend/Dockerfile (KN Platform API, simulation)
 FROM node:22-alpine  # base image with Node.js
 WORKDIR /app  # all following paths are relative to /app
 COPY package*.json ./  # dependencies first for better caching
@@ -1110,7 +1110,7 @@ w:`FROM sets the base image. Choices range from full distros (ubuntu, debian), s
 y:`The base image decides size, security surface and compatibility.`,
 h:`Pin a version tag (and optionally digest). Smaller bases mean fewer CVEs but may lack tools or glibc.`,
 f:[`full`,`slim`,`alpine`,`distroless / scratch`],
-s:`INSITE moved from node:22 (≈1 GB) to node:22-alpine (≈150–200 MB); a native module needed glibc so one service uses node:22-slim instead.`,
+s:`KN Platform moved from node:22 (≈1 GB) to node:22-alpine (≈150–200 MB); a native module needed glibc so one service uses node:22-slim instead.`,
 st:[`Pick the smallest base that works.`,`Pin version.`,`Test native dependencies.`],
 c:`FROM node:22.11-alpine3.20  # pinned versions (example)
 # Or pin by digest for full immutability:
@@ -1129,7 +1129,7 @@ w:`RUN executes commands at build time. COPY copies files from the build context
 y:`These create the layers that make up your image.`,
 h:`Prefer COPY for clarity; use ADD only for its special features. Chain related RUN commands with && and clean caches in the same step.`,
 f:[`RUN builds`,`COPY files`,`ADD (special cases)`],
-s:`INSITE's Python report service installs OS packages and cleans the apt cache in one RUN.`,
+s:`KN Platform's Python report service installs OS packages and cleans the apt cache in one RUN.`,
 st:[`Group package installs.`,`Clean caches.`,`Use COPY with explicit paths.`],
 c:`FROM python:3.12-slim
 RUN apt-get update \\
@@ -1151,7 +1151,7 @@ w:`CMD sets the default command (overridable by docker run args). ENTRYPOINT set
 y:`Wrong usage causes signals not reaching the app or arguments being ignored.`,
 h:`Exec form ["node","server.js"] runs directly as PID 1. Shell form (node server.js) runs under /bin/sh -c, which may not forward SIGTERM.`,
 f:[`ENTRYPOINT = executable`,`CMD = default args`,`docker run args replace CMD`],
-s:`An INSITE CLI tool image uses ENTRYPOINT ["insite-cli"] and CMD ["--help"], so docker run insite-cli export runs "insite-cli export".`,
+s:`An KN Platform CLI tool image uses ENTRYPOINT ["insite-cli"] and CMD ["--help"], so docker run insite-cli export runs "insite-cli export".`,
 st:[`Use exec form.`,`ENTRYPOINT for tool images.`,`CMD for defaults.`],
 c:`FROM node:22-alpine
 WORKDIR /app
@@ -1172,7 +1172,7 @@ w:`WORKDIR sets the working directory. ENV sets environment variables available 
 y:`Clean paths and configurable builds without hard-coding.`,
 h:`ARG values come from --build-arg; ARG before FROM can parameterise the base image. Don't pass secrets via ARG (visible in history).`,
 f:[`ARG (build only)`,`ENV (build + run)`,`WORKDIR (paths)`],
-s:`INSITE passes APP_VERSION as a build arg and stores it in a label and env var.`,
+s:`KN Platform passes APP_VERSION as a build arg and stores it in a label and env var.`,
 st:[`Declare ARG.`,`Pass --build-arg.`,`Promote to ENV if needed at runtime.`],
 c:`ARG NODE_VERSION=22  # usable in FROM
 FROM node:\${NODE_VERSION}-alpine
@@ -1196,7 +1196,7 @@ w:`EXPOSE documents which port the app listens on (it does not publish it). HEAL
 y:`Documentation for users/tools and automatic health status for Compose dependencies.`,
 h:`Health status appears in docker ps; Compose depends_on: condition: service_healthy waits for it. Kubernetes ignores HEALTHCHECK and uses probes instead.`,
 f:[`EXPOSE 3000 (docs)`,`HEALTHCHECK CMD`,`healthy / unhealthy`],
-s:`INSITE's API image has a HEALTHCHECK hitting /health so Compose starts the web only when the API is ready.`,
+s:`KN Platform's API image has a HEALTHCHECK hitting /health so Compose starts the web only when the API is ready.`,
 st:[`Add EXPOSE.`,`Add a lightweight HEALTHCHECK.`,`Check docker ps status.`],
 c:`EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \\
@@ -1214,7 +1214,7 @@ w:`.dockerignore lists files and folders excluded from the build context (like .
 y:`Smaller contexts build faster and prevent secrets (.env, keys) and junk (node_modules, .git) from entering images.`,
 h:`The builder filters the context before COPY can see it.`,
 f:[`Project folder`,`.dockerignore filters`,`Smaller, safer context`],
-s:`An INSITE image accidentally contained a developer's .env file. Adding .dockerignore prevented it.`,
+s:`An KN Platform image accidentally contained a developer's .env file. Adding .dockerignore prevented it.`,
 st:[`Create .dockerignore next to the Dockerfile/context.`,`Exclude secrets, VCS, deps, logs.`],
 c:`# .dockerignore
 .git
@@ -1240,7 +1240,7 @@ w:`BuildKit reuses results of previous builds for unchanged instructions. A chan
 y:`Good ordering turns 5-minute builds into 20-second builds.`,
 h:`For COPY/ADD, cache keys include file checksums. Order Dockerfiles from least- to most-frequently changing.`,
 f:[`Unchanged → CACHED`,`Changed step`,`All later steps rebuild`],
-s:`Moving COPY package*.json before COPY . . cut INSITE CI build time from 4 min to 40 s.`,
+s:`Moving COPY package*.json before COPY . . cut KN Platform CI build time from 4 min to 40 s.`,
 st:[`Copy dependency manifests first.`,`Install deps.`,`Copy source last.`],
 c:`FROM node:22-alpine
 WORKDIR /app
@@ -1263,7 +1263,7 @@ w:`Multi-stage builds use several FROM stages in one Dockerfile: build tools in 
 y:`Final images exclude compilers, dev dependencies and source, making them smaller and safer.`,
 h:`Name stages (AS build) and COPY --from=build the outputs. You can --target a stage for testing.`,
 f:[`Stage build: compile`,`Stage runtime: small base`,`COPY --from`],
-s:`INSITE web (React) builds with Node in stage 1 and serves static files with nginx in stage 2: 1.1 GB → 45 MB.`,
+s:`KN Platform web (React) builds with Node in stage 1 and serves static files with nginx in stage 2: 1.1 GB → 45 MB.`,
 st:[`Build stage with tools.`,`Runtime stage minimal.`,`Copy only artifacts.`],
 c:`# frontend/Dockerfile
 FROM node:22-alpine AS build  # stage 1: build tools
@@ -1289,7 +1289,7 @@ w:`BuildKit is Docker's modern build engine (default in current Docker). buildx 
 y:`Needed for ARM+x86 images, fast CI caching and secure secret handling during builds.`,
 h:`buildx uses builders (docker driver or docker-container driver). Multi-platform builds use QEMU emulation or native nodes.`,
 f:[`buildx builder`,`--platform list`,`--cache-to/from`,`--push`],
-s:`KN builds INSITE for linux/amd64 and linux/arm64 because some edge servers are ARM.`,
+s:`KN builds KN Platform for linux/amd64 and linux/arm64 because some edge servers are ARM.`,
 st:[`Create a builder.`,`Build multi-platform with --push.`,`Use registry cache in CI.`],
 c:`docker buildx create --name kn-builder --use  # docker-container driver
 docker buildx build --platform linux/amd64,linux/arm64 \\
@@ -1314,7 +1314,7 @@ w:`Reducing image size: small bases, multi-stage builds, production-only depende
 y:`Smaller images pull faster (faster deploys/scaling), cost less storage and have fewer vulnerabilities.`,
 h:`Measure, find the largest layers, attack the biggest first.`,
 f:[`Measure`,`Biggest layer`,`Optimise`,`Re-measure`],
-s:`INSITE API went 1.2 GB → 160 MB: alpine base, npm ci --omit=dev, multi-stage for TypeScript compile.`,
+s:`KN Platform API went 1.2 GB → 160 MB: alpine base, npm ci --omit=dev, multi-stage for TypeScript compile.`,
 st:[`docker images to measure.`,`docker history to find big layers.`,`Apply techniques.`,`Scan for CVEs again.`],
 c:`FROM node:22-alpine AS build
 WORKDIR /app
@@ -1368,7 +1368,7 @@ w:`Volumes are storage managed by Docker (under its data directory), independent
 y:`The recommended way to persist container data.`,
 h:`Create a named volume and mount it with -v name:/path or --mount. If empty, Docker copies the image's existing content at that path into the new volume.`,
 f:[`docker volume create`,`mount at /var/lib/mysql`,`data survives container`],
-s:`INSITE's dev MySQL uses the named volume insite-mysql-data so data survives docker compose down.`,
+s:`KN Platform's dev MySQL uses the named volume insite-mysql-data so data survives docker compose down.`,
 st:[`Create volume.`,`Mount it.`,`Recreate container; data remains.`],
 c:`docker volume create insite-mysql-data
 docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=demo-only \\
@@ -1387,7 +1387,7 @@ w:`A bind mount maps a specific host file or directory into a container.`,
 y:`Great for local development (live code reload) and for sharing specific host config files.`,
 h:`The container sees the host path directly; permissions and paths depend on the host. Use :ro for read-only.`,
 f:[`Host path`,`mounted into container`,`changes visible both ways`],
-s:`INSITE developers bind-mount their source folder so code changes reload instantly in the dev container.`,
+s:`KN Platform developers bind-mount their source folder so code changes reload instantly in the dev container.`,
 st:[`Choose host path.`,`Mount with --mount type=bind or -v.`,`Use readonly when possible.`],
 c:`docker run -d --name web-dev -p 5173:5173 \\
   --mount type=bind,source="$(pwd)"/frontend,target=/app \\
@@ -1407,7 +1407,7 @@ w:`tmpfs mounts store data in host memory only, never on disk, and vanish when t
 y:`For sensitive temporary data or fast scratch space.`,
 h:`--tmpfs /path or --mount type=tmpfs,target=...,tmpfs-size=...`,
 f:[`RAM-backed`,`No disk writes`,`Gone on stop`],
-s:`INSITE's PDF export worker uses tmpfs for intermediate files containing customer data.`,
+s:`KN Platform's PDF export worker uses tmpfs for intermediate files containing customer data.`,
 st:[`Add tmpfs mount with size limit.`,`Combine with read-only root FS.`],
 c:`docker run -d --read-only \\
   --mount type=tmpfs,target=/tmp,tmpfs-size=64m \\
@@ -1444,10 +1444,10 @@ qz:[`Best backup for running MySQL:`,[`tar the data dir live`,`mysqldump --singl
 
 {t:`Databases in containers (MySQL)`,
 w:`Running MySQL in Docker needs a persistent volume, configuration via env vars/config files, initialization scripts, health checks and resource limits.`,
-y:`INSITE uses MySQL; developers and CI need a reliable containerised database.`,
+y:`KN Platform uses MySQL; developers and CI need a reliable containerised database.`,
 h:`The official image initialises a database on first start from MYSQL_* env vars and runs .sql files in /docker-entrypoint-initdb.d.`,
 f:[`Volume`,`Env + secrets`,`Init scripts`,`Healthcheck`],
-s:`INSITE's dev stack seeds MySQL with schema.sql and demo data on first start.`,
+s:`KN Platform's dev stack seeds MySQL with schema.sql and demo data on first start.`,
 st:[`Mount data volume.`,`Mount init scripts read-only.`,`Set password via file.`,`Add healthcheck.`],
 c:`docker run -d --name insite-mysql \\
   -e MYSQL_DATABASE=insite \\
@@ -1472,7 +1472,7 @@ w:`Files in volumes/bind mounts have numeric UIDs/GIDs. If the container runs as
 y:`Permission errors are the most common volume problem after switching to non-root containers.`,
 h:`Docker doesn't translate UIDs (unless user namespaces are used). Fix with COPY --chown, chown in the image, or matching host ownership.`,
 f:[`Container UID 10001`,`Host folder owned by 1000`,`Permission denied`,`Align UIDs`],
-s:`After INSITE switched to USER 10001, uploads failed. They pre-created /app/uploads with chown in the Dockerfile.`,
+s:`After KN Platform switched to USER 10001, uploads failed. They pre-created /app/uploads with chown in the Dockerfile.`,
 st:[`Find container UID.`,`Check mount ownership.`,`Align ownership.`],
 c:`FROM node:22-alpine
 RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app  # fixed UID/GID
@@ -1494,7 +1494,7 @@ w:`Keep containers stateless, use named volumes for data, bind mounts mainly for
 y:`Clear storage rules prevent data loss and security leaks.`,
 h:`Decide per path: code (image), config (env/config file), data (volume/external), temp (tmpfs).`,
 f:[`Image: code`,`Config: env/files`,`Data: volumes`,`Temp: tmpfs`],
-s:`KN documented a storage table for every INSITE service before moving to Kubernetes (where volumes become PVCs).`,
+s:`KN documented a storage table for every KN Platform service before moving to Kubernetes (where volumes become PVCs).`,
 st:[`Classify paths.`,`Apply mount type.`,`Add backups.`],
 c:`docker run -d --name api --read-only \\
   --tmpfs /tmp:size=64m \\
@@ -1518,7 +1518,7 @@ w:`Docker gives containers network interfaces via drivers: bridge (default), hos
 y:`Services must talk to each other and to users securely.`,
 h:`On bridge networks containers get private IPs; Docker creates NAT rules for published ports and outbound traffic.`,
 f:[`Container netns`,`veth pair`,`bridge (docker0)`,`NAT to host network`],
-s:`INSITE web, API and MySQL each run in containers and communicate over a private Docker network.`,
+s:`KN Platform web, API and MySQL each run in containers and communicate over a private Docker network.`,
 st:[`List networks.`,`Inspect default bridge.`,`Check a container's IP.`],
 c:`docker network ls  # bridge, host, none by default
 docker network inspect bridge --format '{{(index .IPAM.Config 0).Subnet}}'
@@ -1555,7 +1555,7 @@ w:`A user-defined bridge network provides automatic DNS: containers resolve each
 y:`It's the standard way to connect multi-container apps.`,
 h:`Docker runs an embedded DNS server (127.0.0.11) inside containers on user-defined networks.`,
 f:[`docker network create`,`attach containers`,`resolve by name`],
-s:`INSITE's API reaches MySQL at mysql:3306 on network insite-net.`,
+s:`KN Platform's API reaches MySQL at mysql:3306 on network insite-net.`,
 st:[`Create network.`,`Run containers on it.`,`Use names in config.`],
 c:`docker network create insite-net
 docker run -d --name mysql --network insite-net -e MYSQL_ROOT_PASSWORD=demo-only mysql:8.4
@@ -1629,7 +1629,7 @@ w:`Containers on the same user-defined network talk directly by name over intern
 y:`Correct designs expose only the front door; databases stay internal.`,
 h:`Use separate frontend and backend networks; only the API joins both.`,
 f:[`web (frontend net)`,`api (both nets)`,`mysql (backend net)`],
-s:`INSITE: web can reach api, api can reach mysql, but web cannot reach mysql.`,
+s:`KN Platform: web can reach api, api can reach mysql, but web cannot reach mysql.`,
 st:[`Create two networks.`,`Attach services appropriately.`,`Test reachability.`],
 c:`docker network create insite-front
 docker network create --internal insite-back  # internal: no outbound internet
@@ -1668,7 +1668,7 @@ w:`Network troubleshooting checks, in order: is the process listening (on 0.0.0.
 y:`"Connection refused" has many causes; a systematic approach saves hours.`,
 h:`Sharing a target's network namespace (--network container:<name>) lets tools see exactly what the app sees.`,
 f:[`Listening?`,`Same network?`,`DNS?`,`Published?`,`Firewall?`],
-s:`INSITE web returned 502. The API was listening on 127.0.0.1 inside its container, unreachable from other containers. Binding to 0.0.0.0 fixed it.`,
+s:`KN Platform web returned 502. The API was listening on 127.0.0.1 inside its container, unreachable from other containers. Binding to 0.0.0.0 fixed it.`,
 st:[`Check listen address inside container.`,`Test from a debug container.`,`Check DNS and ports.`],
 c:`docker run --rm -it --network container:api nicolaka/netshoot ss -lntp  # sockets as the api container sees them
 docker run --rm --network insite-net nicolaka/netshoot curl -sv http://api:3000/health  # from another container
@@ -1683,7 +1683,7 @@ qz:[`App inside a container should usually listen on:`,[`127.0.0.1`,`0.0.0.0`,`l
 ]});
 
 MODS.push({id:7,t:`Docker Compose`,lv:`Intermediate`,ic:`layers`,
-d:`Define and run multi-container applications with compose.yaml — the full INSITE stack on one command.`,
+d:`Define and run multi-container applications with compose.yaml — the full KN Platform stack on one command.`,
 refs:[[`Docker Compose overview`,`https://docs.docker.com/compose/`],[`Compose file reference`,`https://docs.docker.com/reference/compose-file/`],[`Startup order (depends_on)`,`https://docs.docker.com/compose/how-tos/startup-order/`],[`Profiles`,`https://docs.docker.com/compose/how-tos/profiles/`],[`Merge multiple Compose files`,`https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/`]],
 topics:[
 {t:`What is Docker Compose?`,
@@ -1691,7 +1691,7 @@ w:`Docker Compose defines a multi-container application (services, networks, vol
 y:`Starting 5 containers with long docker run commands is error-prone; Compose makes the whole stack reproducible and versioned.`,
 h:`Compose reads compose.yaml, creates a project network, volumes and containers in dependency order, and labels them with the project name.`,
 f:[`compose.yaml`,`docker compose up`,`network + volumes`,`services running`],
-s:`New INSITE developers run one command to get web, API, MySQL and Redis locally.`,
+s:`New KN Platform developers run one command to get web, API, MySQL and Redis locally.`,
 st:[`Write compose.yaml.`,`docker compose up -d.`,`docker compose ps.`,`docker compose down.`],
 c:`services:
   web:
@@ -1724,7 +1724,7 @@ w:`Top-level sections: services (required), networks, volumes, configs, secrets,
 y:`Knowing the structure avoids YAML errors and misplaced keys.`,
 h:`Each service describes a container: image or build, ports, environment, volumes, networks, depends_on, healthcheck, deploy resources.`,
 f:[`name`,`services`,`networks`,`volumes`,`secrets`],
-s:`INSITE's compose.yaml declares two networks (front/back) and a named volume for MySQL.`,
+s:`KN Platform's compose.yaml declares two networks (front/back) and a named volume for MySQL.`,
 st:[`Declare services.`,`Declare networks and volumes at top level.`,`Validate with docker compose config.`],
 c:`name: insite
 services:
@@ -1752,7 +1752,7 @@ w:`A service is a containerised component with its configuration; Compose can ru
 y:`Services are the building blocks you'll later map to Kubernetes Deployments.`,
 h:`Key fields: image/build, command, ports, environment, env_file, volumes, networks, restart, healthcheck, user, read_only.`,
 f:[`image/build`,`config`,`networking`,`storage`,`health`],
-s:`INSITE's api service sets restart: unless-stopped, read_only and a tmpfs for /tmp.`,
+s:`KN Platform's api service sets restart: unless-stopped, read_only and a tmpfs for /tmp.`,
 st:[`Define each service.`,`Add restart and security options.`],
 c:`services:
   api:
@@ -1808,7 +1808,7 @@ w:`Compose supports environment: and env_file: for container env, and a project 
 y:`One compose file can serve different machines and versions.`,
 h:`.env in the project directory sets interpolation values; env_file passes values into containers. Shell environment overrides .env.`,
 f:[`.env (interpolation)`,`env_file (container)`,`environment (inline)`],
-s:`INSITE uses APP_VERSION in .env to choose image tags, and api.env for non-secret app settings.`,
+s:`KN Platform uses APP_VERSION in .env to choose image tags, and api.env for non-secret app settings.`,
 st:[`Create .env with versions.`,`Reference \${VAR} in compose.yaml.`,`Use env_file for container config.`],
 c:`# .env  (project directory, interpolation only)
 APP_VERSION=1.4.0
@@ -1833,7 +1833,7 @@ w:`depends_on controls start order. With condition: service_healthy, Compose wai
 y:`APIs crash if they start before the database is ready.`,
 h:`Without conditions, depends_on only orders container start, not readiness. Healthchecks define readiness.`,
 f:[`mysql starts`,`healthcheck passes`,`api starts`,`web starts`],
-s:`INSITE API used to crash-loop for 30 seconds on startup until MySQL was ready; service_healthy fixed it.`,
+s:`KN Platform API used to crash-loop for 30 seconds on startup until MySQL was ready; service_healthy fixed it.`,
 st:[`Add healthcheck to dependency.`,`Use condition: service_healthy.`],
 c:`services:
   mysql:
@@ -1866,7 +1866,7 @@ w:`The build: key tells Compose to build a service's image from a Dockerfile (co
 y:`Developers build and run local changes with one command.`,
 h:`docker compose build or up --build builds images, tagging them with image: if provided.`,
 f:[`build context`,`Dockerfile`,`image tag`,`run`],
-s:`INSITE developers run "docker compose up --build" after changing the API code.`,
+s:`KN Platform developers run "docker compose up --build" after changing the API code.`,
 st:[`Add build section.`,`Set image name for tagging.`,`Rebuild on changes.`],
 c:`services:
   api:
@@ -1891,7 +1891,7 @@ w:`Common commands: up, down, ps, logs, exec, run, build, pull, restart, stop, c
 y:`Daily workflow for local development and simple deployments.`,
 h:`Commands operate on the project (folder name or -p). Service names target individual services.`,
 f:[`up -d`,`ps / logs -f`,`exec`,`down`],
-s:`INSITE's README lists the five commands every developer needs.`,
+s:`KN Platform's README lists the five commands every developer needs.`,
 st:[`Start detached.`,`Check status and logs.`,`Run one-off tasks.`,`Tear down.`],
 c:`docker compose up -d  # start stack
 docker compose ps  # status and health
@@ -1913,7 +1913,7 @@ w:`Profiles let optional services start only when requested (e.g. debug tools). 
 y:`One base file, small differences per use case.`,
 h:`compose.override.yaml is applied automatically on top of compose.yaml; additional files are merged in order.`,
 f:[`compose.yaml base`,`override / -f extra`,`profiles opt-in`],
-s:`INSITE's base file is production-like; compose.override.yaml adds bind mounts and debug ports for developers; a "tools" profile adds Adminer.`,
+s:`KN Platform's base file is production-like; compose.override.yaml adds bind mounts and debug ports for developers; a "tools" profile adds Adminer.`,
 st:[`Keep base generic.`,`Put dev tweaks in override.`,`Tag optional services with profiles.`],
 c:`# compose.yaml (excerpt)
 services:
@@ -1938,7 +1938,7 @@ w:`docker compose up --scale svc=N runs multiple containers of a service on one 
 y:`Useful for testing concurrency locally; real scaling across hosts is Kubernetes' job.`,
 h:`Each replica gets a name suffix (-1, -2). Docker DNS returns multiple IPs for the service name (round-robin).`,
 f:[`--scale api=3`,`api-1/2/3`,`DNS round-robin`],
-s:`An INSITE engineer scaled the worker service to 4 to reproduce a race condition.`,
+s:`An KN Platform engineer scaled the worker service to 4 to reproduce a race condition.`,
 st:[`Remove fixed host ports for scaled services.`,`Scale.`,`Check with ps.`],
 c:`docker compose up -d --scale worker=4
 docker compose ps worker
@@ -1951,8 +1951,8 @@ iq:[`Why can't you scale a service with a fixed host port?`,`Only one container 
 ex:{q:`Scale worker back to 1.`,h:`--scale.`,a:`docker compose up -d --scale worker=1`,r:`One replica.`},
 qz:[`Compose scaling is limited to:`,[`One host`,`Many hosts`,`Cloud only`,`Windows`],0,`Single host.`]},
 
-{t:`Compose for the INSITE stack`,
-w:`A complete Compose file for INSITE: web (nginx serving React), api (Node.js), mysql with volume and healthcheck, segmented networks, secrets via files, resource limits.`,
+{t:`Compose for the KN Platform stack`,
+w:`A complete Compose file for KN Platform: web (nginx serving React), api (Node.js), mysql with volume and healthcheck, segmented networks, secrets via files, resource limits.`,
 y:`Brings together everything in this module as a realistic reference.`,
 h:`web → api over front network; api → mysql over internal back network; only web is published.`,
 f:[`web :8080`,`api (front+back)`,`mysql (back, volume)`],
@@ -2002,7 +2002,7 @@ m:[`Publishing MySQL to the host "for convenience".`],
 tr:[[`web shows 502.`,`api not healthy yet or nginx upstream name wrong; check docker compose logs api.`]],
 sec:`Secrets as files, internal backend network, only web published.`,
 bp:[`Keep Compose close to production topology.`],
-iq:[`How does the INSITE compose file protect MySQL?`,`MySQL is only on an internal network, not published, and its password comes from a secret file.`],
+iq:[`How does the KN Platform compose file protect MySQL?`,`MySQL is only on an internal network, not published, and its password comes from a secret file.`],
 ex:{q:`Add a Redis cache only reachable by api.`,h:`back network.`,a:`  redis:
     image: redis:7-alpine
     networks: [back]`,r:`api can reach redis:6379.`},
@@ -2078,7 +2078,7 @@ w:`A tagging strategy defines how images are named: semantic versions (1.4.0), g
 y:`Clear tags make deployments traceable and rollbacks easy.`,
 h:`CI applies several tags to one build; production manifests reference an immutable version (or digest).`,
 f:[`1.4.0`,`1.4`,`sha-a1b2c3d`,`develop (dev only)`],
-s:`INSITE CI pushes api:1.4.0, api:1.4, api:sha-a1b2c3d. PROD manifests use 1.4.0 plus recorded digest.`,
+s:`KN Platform CI pushes api:1.4.0, api:1.4, api:sha-a1b2c3d. PROD manifests use 1.4.0 plus recorded digest.`,
 st:[`Define tag scheme.`,`Tag in CI.`,`Make release tags immutable in the registry.`],
 c:`VERSION=1.4.0; SHA=$(git rev-parse --short HEAD)
 IMG=registry.kntech.local/insite/api
@@ -2098,7 +2098,7 @@ w:`docker push uploads image layers and manifest; docker pull downloads them. On
 y:`Efficient transfers depend on shared layers and good tags.`,
 h:`Registries deduplicate layers by digest; multi-arch images use an index pointing to per-platform manifests.`,
 f:[`Layers`,`Manifest`,`Index (multi-arch)`,`Pull picks platform`],
-s:`INSITE deploys pull only the top 2 changed layers because base layers are already cached on nodes.`,
+s:`KN Platform deploys pull only the top 2 changed layers because base layers are already cached on nodes.`,
 st:[`Push.`,`Pull on another host.`,`Observe "Layer already exists".`],
 c:`docker push registry.kntech.local/insite/api:1.4.1
 # The push refers to repository [registry.kntech.local/insite/api]
@@ -2136,7 +2136,7 @@ w:`Signing proves who built an image and that it wasn't altered. Sigstore cosign
 y:`Supply-chain attacks target images; clusters can enforce "only signed images".`,
 h:`cosign stores signatures/attestations in the registry next to the image; admission policies (Kyverno, Sigstore policy-controller) verify them. Docker's older Content Trust (Notary v1) is a separate legacy mechanism — check its current status before using.`,
 f:[`Build`,`Sign (cosign)`,`Attest SBOM/provenance`,`Verify at deploy`],
-s:`KN signs INSITE release images in Jenkins with a cosign key stored as a Jenkins credential (simulated) and verifies before deploying.`,
+s:`KN signs KN Platform release images in Jenkins with a cosign key stored as a Jenkins credential (simulated) and verifies before deploying.`,
 st:[`Generate/obtain signing identity.`,`Sign after push (by digest).`,`Verify in pipeline/cluster.`],
 c:`cosign sign --key cosign.key registry.kntech.local/insite/api@sha256:9c1e5f...  # sign the digest
 cosign verify --key cosign.pub registry.kntech.local/insite/api@sha256:9c1e5f...
@@ -2211,7 +2211,7 @@ w:`By default many images run as root (UID 0). Use USER in the Dockerfile (or --
 y:`If the app is compromised, a non-root user limits damage, especially combined with other controls.`,
 h:`Create a user with a fixed UID, set ownership of needed paths, then switch with USER.`,
 f:[`Create user`,`chown paths`,`USER 10001`,`Verify id`],
-s:`All INSITE images run as UID 10001; Kubernetes policies later enforce runAsNonRoot.`,
+s:`All KN Platform images run as UID 10001; Kubernetes policies later enforce runAsNonRoot.`,
 st:[`Add user.`,`Fix permissions.`,`Switch USER.`,`Verify.`],
 c:`FROM node:22-alpine
 WORKDIR /app
@@ -2233,7 +2233,7 @@ w:`Linux capabilities split root powers into units (NET_BIND_SERVICE, CHOWN, SYS
 y:`Least privilege at the kernel level.`,
 h:`--cap-drop ALL --cap-add NET_BIND_SERVICE; --security-opt no-new-privileges:true.`,
 f:[`Drop ALL`,`Add specific`,`no-new-privileges`],
-s:`INSITE web (nginx on port 80) runs with all caps dropped except NET_BIND_SERVICE.`,
+s:`KN Platform web (nginx on port 80) runs with all caps dropped except NET_BIND_SERVICE.`,
 st:[`Drop all.`,`Test app.`,`Add only needed caps.`],
 c:`docker run -d --name web \\
   --cap-drop ALL --cap-add NET_BIND_SERVICE \\
@@ -2253,7 +2253,7 @@ w:`--read-only mounts the container root filesystem read-only; writable paths ar
 y:`Attackers can't modify binaries or drop tools; drift is impossible.`,
 h:`Identify write paths (tmp, cache, pid files) and mount them writable.`,
 f:[`--read-only`,`tmpfs for /tmp`,`volume for data`],
-s:`INSITE API runs read-only with /tmp tmpfs and an uploads volume.`,
+s:`KN Platform API runs read-only with /tmp tmpfs and an uploads volume.`,
 st:[`Run with --read-only.`,`Find failures.`,`Add writable mounts.`],
 c:`docker run -d --name api --read-only \\
   --tmpfs /tmp:rw,size=64m \\
@@ -2273,7 +2273,7 @@ w:`Secrets (passwords, tokens, keys) must not be baked into images, ENV, build a
 y:`Images and env vars are widely visible; leaked secrets are a top cause of incidents.`,
 h:`Secrets mounted at /run/secrets/<name> are read by the app (or via *_FILE env conventions).`,
 f:[`Secret store`,`Mounted as file`,`App reads file`,`Not in image/env`],
-s:`KN found an old INSITE image with an API key in ENV via docker history. They rotated the key and switched to secret files.`,
+s:`KN found an old KN Platform image with an API key in ENV via docker history. They rotated the key and switched to secret files.`,
 st:[`Remove secrets from images/env.`,`Mount as files at runtime.`,`Use build secrets for private deps.`,`Rotate exposed keys.`],
 c:`# Check an image for leaked secrets in history/env
 docker history --no-trunc registry.kntech.local/insite/api:1.3.0 | grep -i -E 'key|token|password'
@@ -2294,7 +2294,7 @@ w:`Scanners (Docker Scout, Trivy, Grype, registry scanners) compare image packag
 y:`Base images and dependencies accumulate CVEs; scanning in CI catches them before production.`,
 h:`Scanners read the image's package metadata/SBOM. CI can fail builds above a severity threshold.`,
 f:[`Build image`,`Scan (SBOM + CVE DB)`,`Gate on severity`,`Fix by updating`],
-s:`INSITE's pipeline fails if Trivy finds fixable CRITICAL vulnerabilities.`,
+s:`KN Platform's pipeline fails if Trivy finds fixable CRITICAL vulnerabilities.`,
 st:[`Scan locally.`,`Add CI gate.`,`Update base images regularly.`],
 c:`docker scout cves registry.kntech.local/insite/api:1.4.0  # Docker Scout CLI
 trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 registry.kntech.local/insite/api:1.4.0  # fail CI on fixable high/critical`,l:`bash`,
@@ -2373,7 +2373,7 @@ w:`CI pipelines build, test, scan, sign and push images. Jenkins agents with Doc
 y:`Automated, reproducible image delivery connects your Jenkins skills with containers.`,
 h:`Typical stages: checkout → build → unit test in container → scan → push with immutable tags → update deployment manifests.`,
 f:[`Checkout`,`buildx build`,`test`,`scan`,`push + sign`],
-s:`INSITE's Jenkinsfile builds and pushes registry.kntech.local/insite/api:<version> and records the digest (simulation).`,
+s:`KN Platform's Jenkinsfile builds and pushes registry.kntech.local/insite/api:<version> and records the digest (simulation).`,
 st:[`Login with credentials binding.`,`Build with cache.`,`Scan with gate.`,`Push and logout.`],
 c:`pipeline {
   agent { label 'docker' }
@@ -2405,7 +2405,7 @@ w:`A systematic approach: status and exit code (docker ps -a), logs, inspect (St
 y:`Fast diagnosis reduces downtime.`,
 h:`Most issues fall into: app crash, config/env error, missing dependency/network, resource limits, permissions, image/platform mismatch.`,
 f:[`ps -a / exit code`,`logs`,`inspect / events`,`stats`,`host checks`],
-s:`INSITE API kept exiting with 137. inspect showed OOMKilled=true; raising memory to 768M and fixing a cache leak resolved it.`,
+s:`KN Platform API kept exiting with 137. inspect showed OOMKilled=true; raising memory to 768M and fixing a cache leak resolved it.`,
 st:[`Check status and exit code.`,`Read logs.`,`Inspect state.`,`Check events and host.`],
 c:`docker ps -a --filter name=api --format '{{.Status}}'  # e.g. Exited (137)
 docker logs --tail 100 api
@@ -2430,7 +2430,7 @@ w:`Kubernetes (K8s) is an open-source container orchestration platform. You tell
 y:`Docker runs containers on one host. Real systems need many hosts, self-healing, scaling, rolling updates and service discovery — that's orchestration.`,
 h:`The control plane stores desired state in etcd; controllers compare it with actual state and act; kubelets on nodes run the containers via a container runtime (containerd/CRI-O).`,
 f:[`You: desired state (YAML)`,`API server + etcd`,`Controllers reconcile`,`kubelet runs pods`],
-s:`KN outgrew single-host Compose for INSITE production: they needed zero-downtime deploys and automatic recovery when a server fails, so they moved to a Kubernetes cluster (simulation: kn-k8s-cluster).`,
+s:`KN outgrew single-host Compose for KN Platform production: they needed zero-downtime deploys and automatic recovery when a server fails, so they moved to a Kubernetes cluster (simulation: kn-k8s-cluster).`,
 st:[`Create a local cluster (Module 11).`,`Deploy an app with kubectl.`,`Delete a pod and watch it come back.`],
 c:`kubectl create deployment hello --image=nginx:1.27-alpine --replicas=3  # desired state: 3 pods
 kubectl get pods -l app=hello
@@ -2451,14 +2451,14 @@ w:`Orchestration automates placing containers on machines, restarting failures, 
 y:`Doing these by hand with scripts across dozens of servers is slow and fragile.`,
 h:`Kubernetes provides these as built-in controllers and APIs, all driven by declarative objects.`,
 f:[`Scheduling`,`Self-healing`,`Scaling`,`Rollouts`,`Discovery`],
-s:`Before Kubernetes, a failed INSITE VM needed a human at 2 AM. Now pods are rescheduled automatically to healthy nodes (simulated).`,
+s:`Before Kubernetes, a failed KN Platform VM needed a human at 2 AM. Now pods are rescheduled automatically to healthy nodes (simulated).`,
 st:[`List manual ops tasks.`,`Map each to a Kubernetes feature.`],
 o:`Manual restart → Deployment self-healing; manual LB config → Service; manual scaling → HPA.`,
 m:[`Adopting Kubernetes for a single small app with no scaling/HA needs.`],
 tr:[[`Team overwhelmed by complexity.`,`Start with managed Kubernetes and a small set of features.`]],
 bp:[`Adopt Kubernetes when the operational benefits outweigh its complexity.`],
 iq:[`When might Kubernetes be overkill?`,`For a single small, low-traffic app with no HA/scaling needs, where a VM or managed PaaS is simpler.`],
-ex:{q:`Map 3 INSITE manual tasks to K8s features.`,h:`restart, scale, release.`,a:`Restarting crashed processes → Deployment/ReplicaSet; adding servers at peak → HPA/Cluster Autoscaler; Friday releases → rolling updates.`,r:`Three mappings.`},
+ex:{q:`Map 3 KN Platform manual tasks to K8s features.`,h:`restart, scale, release.`,a:`Restarting crashed processes → Deployment/ReplicaSet; adding servers at peak → HPA/Cluster Autoscaler; Friday releases → rolling updates.`,r:`Three mappings.`},
 qz:[`Which is NOT an orchestration feature?`,[`Self-healing`,`Rolling updates`,`Writing your business logic`,`Service discovery`],2,`Your code is your job.`]},
 
 {t:`History and CNCF`,
@@ -2484,7 +2484,7 @@ w:`Alternatives include Docker Swarm (simple, Docker-native), HashiCorp Nomad, m
 y:`Picking the right platform is an architecture decision interviewers love to probe.`,
 h:`Kubernetes offers the richest ecosystem and portability at the cost of complexity; simpler platforms trade features for ease.`,
 f:[`Compose on VM`,`Swarm / Nomad`,`Serverless containers`,`Kubernetes`],
-s:`KN chose Kubernetes for INSITE because they needed portability across their data centre and cloud, plus the ecosystem (Helm, GitOps).`,
+s:`KN chose Kubernetes for KN Platform because they needed portability across their data centre and cloud, plus the ecosystem (Helm, GitOps).`,
 st:[`List requirements.`,`Score options.`,`Include team skills and ops cost.`],
 o:`Decision record: Kubernetes (managed where possible) chosen; reasons and trade-offs recorded.`,
 m:[`Choosing Kubernetes because "everyone uses it".`],
@@ -2597,7 +2597,7 @@ w:`Everything in Kubernetes is an API object with apiVersion, kind, metadata (na
 y:`Reading and writing manifests is the daily work of Kubernetes engineers.`,
 h:`kubectl explain shows documentation for any field; kubectl api-resources lists kinds.`,
 f:[`apiVersion`,`kind`,`metadata`,`spec`,`status`],
-s:`INSITE manifests live in Git (deploy/k8s/) and are applied by the pipeline.`,
+s:`KN Platform manifests live in Git (deploy/k8s/) and are applied by the pipeline.`,
 st:[`Use kubectl explain.`,`Generate YAML skeletons with --dry-run=client -o yaml.`],
 c:`kubectl api-resources | head  # available kinds
 kubectl explain deployment.spec.strategy  # field docs
@@ -2626,7 +2626,7 @@ w:`kind (Kubernetes in Docker) runs cluster nodes as Docker containers; minikube
 y:`Learning and testing need a cheap, disposable cluster on your laptop or CI agent.`,
 h:`These tools create a full API server and nodes locally and write a kubeconfig context for you.`,
 f:[`Install tool`,`create cluster`,`kubeconfig context`,`kubectl works`],
-s:`KN's Jenkins runs integration tests for INSITE manifests in a throwaway kind cluster per build.`,
+s:`KN's Jenkins runs integration tests for KN Platform manifests in a throwaway kind cluster per build.`,
 st:[`Install kind and kubectl.`,`Create cluster.`,`Deploy test app.`,`Delete cluster.`],
 c:`kind create cluster --name kn-lab  # node = Docker container
 kubectl cluster-info --context kind-kn-lab
@@ -2686,7 +2686,7 @@ w:`The Container Network Interface (CNI) plugin gives pods IP addresses and conn
 y:`No CNI, no pod networking; CNI choice affects security features and performance.`,
 h:`kubelet calls the CNI plugin when a pod sandbox is created; the plugin wires interfaces and routes or overlays.`,
 f:[`Pod created`,`CNI ADD`,`IP assigned`,`cross-node routing`],
-s:`KN chose a CNI that enforces NetworkPolicies so INSITE's database is isolated (simulation).`,
+s:`KN chose a CNI that enforces NetworkPolicies so KN Platform's database is isolated (simulation).`,
 st:[`Pick CNI by features (NetworkPolicy, eBPF).`,`Install per vendor docs.`,`Verify pod-to-pod connectivity.`],
 c:`kubectl get pods -n kube-system -o wide | grep -E 'calico|cilium|flannel'
 kubectl run net-a --image=busybox:1.36 --restart=Never -- sleep 3600
@@ -2704,7 +2704,7 @@ w:`Cloud providers run the control plane for you: Amazon EKS, Azure AKS, Google 
 y:`Removes the hardest operational parts: etcd, control plane HA, upgrades of masters.`,
 h:`You create a cluster via CLI/console/IaC, get a kubeconfig, and the provider integrates load balancers, storage and identity.`,
 f:[`Provider control plane`,`Your node pools`,`Cloud LB/storage`,`kubeconfig`],
-s:`KN evaluated a managed cluster for INSITE's internet-facing component while keeping internal workloads on-prem (simulation).`,
+s:`KN evaluated a managed cluster for KN Platform's internet-facing component while keeping internal workloads on-prem (simulation).`,
 st:[`Create cluster with IaC.`,`Fetch kubeconfig.`,`Configure node pools and autoscaling.`],
 c:`# examples (fictional names)
 eksctl create cluster --name kn-insite --region ap-south-1 --nodes 3
@@ -2744,7 +2744,7 @@ w:`Namespaces divide a cluster into virtual groups for names, access control, qu
 y:`Separate teams and environments without separate clusters.`,
 h:`Most objects are namespaced; some are cluster-wide (Nodes, PersistentVolumes, ClusterRoles, StorageClasses).`,
 f:[`Cluster`,`Namespace per team/env`,`RBAC + quotas per namespace`],
-s:`INSITE uses insite-dev, insite-qa and insite-prod namespaces in the non-prod and prod clusters (simulation).`,
+s:`KN Platform uses insite-dev, insite-qa and insite-prod namespaces in the non-prod and prod clusters (simulation).`,
 st:[`Create namespace with labels.`,`Deploy into it.`,`Set default namespace in context.`],
 c:`apiVersion: v1
 kind: Namespace
@@ -2810,7 +2810,7 @@ w:`A Pod is the smallest deployable unit: one or more containers that share a ne
 y:`Every workload runs as pods; understanding them is the foundation.`,
 h:`The scheduler assigns a pod to a node; the kubelet starts its containers. If the pod dies it isn't resurrected — controllers create new ones.`,
 f:[`Pod spec`,`Scheduled to node`,`Containers share IP`,`Replaced by controllers`],
-s:`INSITE API runs as pods managed by a Deployment; you rarely create bare pods (simulation).`,
+s:`KN Platform API runs as pods managed by a Deployment; you rarely create bare pods (simulation).`,
 st:[`Write a pod manifest.`,`Apply and inspect.`,`Delete and observe it's gone (no controller).`],
 c:`apiVersion: v1
 kind: Pod
@@ -2841,7 +2841,7 @@ w:`Pod phases: Pending, Running, Succeeded, Failed, Unknown. Container states: W
 y:`Reading these correctly is the core of Kubernetes troubleshooting.`,
 h:`On deletion, the pod gets a deletion timestamp; preStop hooks run, SIGTERM is sent, then SIGKILL after terminationGracePeriodSeconds (default 30s).`,
 f:[`Pending`,`Running`,`Succeeded / Failed`,`Terminating (grace period)`],
-s:`INSITE pods showed Running but not Ready — readiness probe failing because MySQL credentials were wrong (simulation).`,
+s:`KN Platform pods showed Running but not Ready — readiness probe failing because MySQL credentials were wrong (simulation).`,
 st:[`Check phase and reasons.`,`Check conditions.`,`Read events.`],
 c:`kubectl get pod insite-api-7c9d-abcde -o jsonpath='{.status.phase}{"\\n"}{range .status.conditions[*]}{.type}={.status}{"\\n"}{end}'
 kubectl get pod insite-api-7c9d-abcde -o jsonpath='{.status.containerStatuses[0].state}'`,l:`bash`,
@@ -2865,7 +2865,7 @@ w:`Pods can run helper containers next to the main app: sidecars (log shippers, 
 y:`Separation of concerns: the app stays simple while helpers add capabilities.`,
 h:`Containers share localhost and can share an emptyDir volume. Native sidecars start first and stop after main containers.`,
 f:[`App container`,`Sidecar (shared volume/localhost)`,`Native sidecar lifecycle`],
-s:`INSITE's legacy reporting app writes logs to a file; a sidecar tails the file to stdout so the cluster logging collects it (simulation).`,
+s:`KN Platform's legacy reporting app writes logs to a file; a sidecar tails the file to stdout so the cluster logging collects it (simulation).`,
 st:[`Share an emptyDir.`,`Add sidecar.`,`Verify logs.`],
 c:`apiVersion: v1
 kind: Pod
@@ -2898,7 +2898,7 @@ w:`Init containers run to completion, one after another, before app containers s
 y:`Keeps setup logic out of the app image and guarantees order.`,
 h:`If an init container fails, the kubelet restarts it (per pod restartPolicy) and the app doesn't start.`,
 f:[`init 1`,`init 2`,`app containers start`],
-s:`INSITE API runs DB migrations in an init container before the app starts (simulation).`,
+s:`KN Platform API runs DB migrations in an init container before the app starts (simulation).`,
 st:[`Add initContainers.`,`Make them idempotent.`,`Check status if stuck Init:0/1.`],
 c:`spec:
   initContainers:
@@ -2925,7 +2925,7 @@ w:`Labels are key/value pairs on objects (app=insite-api, tier=backend, env=qa).
 y:`Labels are how Kubernetes connects objects — a typo breaks traffic routing.`,
 h:`Equality (app=web) and set-based (env in (qa,prod)) selectors. Recommended labels: app.kubernetes.io/name, /instance, /version, /component, /part-of.`,
 f:[`Labels on pods`,`Selector in Service`,`Matching pods get traffic`],
-s:`INSITE Service selected app=insite-api but pods were labelled app=insite_api; the Service had no endpoints (simulation).`,
+s:`KN Platform Service selected app=insite-api but pods were labelled app=insite_api; the Service had no endpoints (simulation).`,
 st:[`Label consistently.`,`Query with -l.`,`Check endpoints.`],
 c:`kubectl get pods -l app=insite-api,env=qa --show-labels
 kubectl get pods -l 'env in (qa,prod)'
@@ -2945,7 +2945,7 @@ w:`Annotations attach non-identifying metadata (strings, possibly long) to objec
 y:`Tools (controllers, GitOps, monitoring) read annotations for behaviour; humans use them for context.`,
 h:`Unlike labels, annotations can't be used in selectors.`,
 f:[`metadata.annotations`,`Read by tools/humans`,`Not selectable`],
-s:`KN annotates INSITE Deployments with git commit and owning team for incident response (simulation).`,
+s:`KN annotates KN Platform Deployments with git commit and owning team for incident response (simulation).`,
 st:[`Add annotations in manifests.`,`Read with jsonpath.`],
 c:`metadata:
   name: insite-api
@@ -2966,7 +2966,7 @@ w:`A ReplicaSet ensures a specified number of identical pods are running, using 
 y:`Understanding ReplicaSets explains rollouts and rollbacks.`,
 h:`If pods are missing, it creates them from the template; if extra, it deletes some.`,
 f:[`Desired replicas`,`Count matching pods`,`Create / delete`],
-s:`During an INSITE rollout there are briefly two ReplicaSets: the old scaling down and the new scaling up (simulation).`,
+s:`During an KN Platform rollout there are briefly two ReplicaSets: the old scaling down and the new scaling up (simulation).`,
 st:[`Inspect ReplicaSets of a Deployment.`,`Observe ownership.`],
 c:`kubectl get rs -l app=insite-api
 kubectl get pod insite-api-7c9d-abcde -o jsonpath='{.metadata.ownerReferences[0].kind}/{.metadata.ownerReferences[0].name}'`,l:`bash`,
@@ -2984,10 +2984,10 @@ qz:[`Deployments manage pods through:`,[`DaemonSets`,`ReplicaSets`,`Jobs`,`State
 
 {t:`Deployments`,
 w:`A Deployment declares stateless app pods (template + replicas) and manages rolling updates and rollbacks through ReplicaSets.`,
-y:`The standard object for web apps and APIs like INSITE.`,
+y:`The standard object for web apps and APIs like KN Platform.`,
 h:`Changing the pod template (image, env) creates a new ReplicaSet and rolls pods over according to the strategy.`,
 f:[`Deployment`,`ReplicaSet (per version)`,`Pods`],
-s:`INSITE API runs as a 3-replica Deployment in insite-qa (simulation).`,
+s:`KN Platform API runs as a 3-replica Deployment in insite-qa (simulation).`,
 st:[`Write Deployment.`,`Apply.`,`Check rollout status.`],
 c:`apiVersion: apps/v1
 kind: Deployment
@@ -3024,7 +3024,7 @@ w:`RollingUpdate (default) replaces pods gradually, controlled by maxSurge and m
 y:`Zero-downtime deploys and fast rollback.`,
 h:`New pods must become Ready (readiness probe) before old ones are removed, according to the surge/unavailable limits.`,
 f:[`New RS +1`,`Ready?`,`Old RS -1`,`Repeat`],
-s:`INSITE 1.4.1 had a bug; "kubectl rollout undo" restored 1.4.0 in under a minute (simulation).`,
+s:`KN Platform 1.4.1 had a bug; "kubectl rollout undo" restored 1.4.0 in under a minute (simulation).`,
 st:[`Update image.`,`Watch rollout.`,`Undo if needed.`],
 c:`spec:
   strategy:
@@ -3051,7 +3051,7 @@ w:`StatefulSets run stateful pods with stable identities (name-0, name-1), stabl
 y:`Databases and clustered systems need stable identity and storage.`,
 h:`Each pod gets its own PVC that follows it across rescheduling. Pod DNS: <pod>.<headless-svc>.<ns>.svc.cluster.local.`,
 f:[`mysql-0 + pvc-0`,`mysql-1 + pvc-1`,`headless Service`],
-s:`INSITE's QA MySQL runs as a single-replica StatefulSet with a 20Gi PVC (simulation).`,
+s:`KN Platform's QA MySQL runs as a single-replica StatefulSet with a 20Gi PVC (simulation).`,
 st:[`Create headless Service.`,`Create StatefulSet with volumeClaimTemplates.`,`Check PVCs.`],
 c:`apiVersion: apps/v1
 kind: StatefulSet
@@ -3121,7 +3121,7 @@ w:`A Job runs pods until a specified number complete successfully — for batch 
 y:`Batch work needs retries and completion tracking, not endless restarts.`,
 h:`Fields: completions, parallelism, backoffLimit, activeDeadlineSeconds, ttlSecondsAfterFinished. Pod restartPolicy must be Never or OnFailure.`,
 f:[`Job`,`Pods run`,`Success count reached`,`Complete (cleanup by TTL)`],
-s:`INSITE's monthly report export runs as a Job (simulation).`,
+s:`KN Platform's monthly report export runs as a Job (simulation).`,
 st:[`Write Job.`,`Apply.`,`Check completion and logs.`],
 c:`apiVersion: batch/v1
 kind: Job
@@ -3154,7 +3154,7 @@ w:`A CronJob creates Jobs on a cron schedule (five fields), with options for tim
 y:`Scheduled tasks (backups, cleanups, reports) inside the cluster.`,
 h:`The controller creates a Job at each schedule time. concurrencyPolicy: Allow/Forbid/Replace; timeZone supports IANA names.`,
 f:[`Schedule`,`Create Job`,`Pods run`,`Keep history`],
-s:`INSITE's nightly cache cleanup runs at 02:30 India time as a CronJob (simulation).`,
+s:`KN Platform's nightly cache cleanup runs at 02:30 India time as a CronJob (simulation).`,
 st:[`Write CronJob.`,`Set timeZone and concurrencyPolicy.`,`Test with kubectl create job --from.`],
 c:`apiVersion: batch/v1
 kind: CronJob
@@ -3195,7 +3195,7 @@ w:`Every pod gets its own IP; all pods can reach all other pods without NAT (unl
 y:`This flat model makes apps behave as if on one network, regardless of node.`,
 h:`The CNI implements pod networking; kube-proxy (iptables/IPVS/nftables) or eBPF implements Service virtual IPs; CoreDNS gives names.`,
 f:[`Pod IPs (CNI)`,`Service VIP (kube-proxy/eBPF)`,`DNS names (CoreDNS)`],
-s:`INSITE pods are recreated with new IPs on every rollout; the web finds the API through the Service name insite-api (simulation).`,
+s:`KN Platform pods are recreated with new IPs on every rollout; the web finds the API through the Service name insite-api (simulation).`,
 st:[`Check pod IPs.`,`Check Service ClusterIP.`,`Resolve DNS name.`],
 c:`kubectl get pods -o wide -l app=insite-api  # pod IPs change over time
 kubectl get svc insite-api  # stable ClusterIP
@@ -3214,7 +3214,7 @@ w:`A Service exposes a set of pods (selected by labels) under a stable name and 
 y:`Services decouple clients from pod lifecycles.`,
 h:`port (Service port) forwards to targetPort (container port). EndpointSlices list Ready pod IPs.`,
 f:[`Client → Service:80`,`EndpointSlice`,`Pod:3000`],
-s:`INSITE web calls http://insite-api (port 80) which forwards to the API containers on 3000 (simulation).`,
+s:`KN Platform web calls http://insite-api (port 80) which forwards to the API containers on 3000 (simulation).`,
 st:[`Create Service with selector.`,`Map port → targetPort.`,`Verify endpoints.`],
 c:`apiVersion: v1
 kind: Service
@@ -3243,7 +3243,7 @@ w:`ClusterIP gives an internal-only virtual IP reachable from inside the cluster
 y:`Most internal communication (web → API, API → cache) uses ClusterIP.`,
 h:`kube-proxy/eBPF programs rules so traffic to the VIP goes to a Ready endpoint.`,
 f:[`Inside cluster`,`VIP`,`Pod endpoints`],
-s:`INSITE's Redis cache is a ClusterIP Service; nothing outside the cluster can reach it (simulation).`,
+s:`KN Platform's Redis cache is a ClusterIP Service; nothing outside the cluster can reach it (simulation).`,
 st:[`Create ClusterIP Service.`,`Test from a pod.`],
 c:`kubectl -n insite-qa expose deployment redis --port 6379 --target-port 6379  # ClusterIP by default
 kubectl -n insite-qa run t --rm -it --image=redis:7-alpine --restart=Never -- redis-cli -h redis ping`,l:`bash`,
@@ -3260,7 +3260,7 @@ w:`NodePort exposes the Service on a static port (default range 30000–32767) o
 y:`Simple external access for labs or behind external load balancers.`,
 h:`Traffic to <nodeIP>:<nodePort> is forwarded to the Service and then a pod (possibly on another node).`,
 f:[`Client → node:31080`,`Service`,`Pod`],
-s:`KN's lab cluster exposes INSITE web on NodePort 31080 for testers (simulation).`,
+s:`KN's lab cluster exposes KN Platform web on NodePort 31080 for testers (simulation).`,
 st:[`Set type: NodePort.`,`Optionally pin nodePort.`,`Access via node IP.`],
 c:`apiVersion: v1
 kind: Service
@@ -3273,7 +3273,7 @@ spec:
     - port: 80
       targetPort: 80
       nodePort: 31080  # must be in the node port range`,l:`yaml`,
-o:`curl http://10.40.0.21:31080 → INSITE web (fictional node IP)`,
+o:`curl http://10.40.0.21:31080 → KN Platform web (fictional node IP)`,
 m:[`Using NodePorts as production public entrypoints without a load balancer.`],
 tr:[[`Port not reachable.`,`Firewall blocks node port range or nodePort outside range.`]],
 bp:[`Prefer Gateway/LoadBalancer for production.`],
@@ -3311,7 +3311,7 @@ w:`A headless Service (clusterIP: None) has no virtual IP; DNS returns the indiv
 y:`Stateful systems and clients that do their own load balancing need direct pod addresses.`,
 h:`DNS A records for each Ready pod; with StatefulSets, stable names like mysql-0.mysql.`,
 f:[`clusterIP: None`,`DNS → pod IPs`,`stable pod names`],
-s:`INSITE's MySQL StatefulSet uses a headless Service named mysql (simulation).`,
+s:`KN Platform's MySQL StatefulSet uses a headless Service named mysql (simulation).`,
 st:[`Create headless Service.`,`Reference it in StatefulSet serviceName.`,`Resolve per-pod names.`],
 c:`apiVersion: v1
 kind: Service
@@ -3353,7 +3353,7 @@ w:`Ingress (networking.k8s.io/v1) defines HTTP(S) routing rules (host/path → S
 y:`You'll meet Ingress in most existing clusters and must be able to read and migrate it.`,
 h:`An ingress controller watches Ingress objects and configures its proxy; ingressClassName selects the controller.`,
 f:[`Client`,`Ingress controller`,`Host/path rules`,`Service`],
-s:`INSITE's older manifests use an Ingress for insite.qa.kntech.local (simulation).`,
+s:`KN Platform's older manifests use an Ingress for insite.qa.kntech.local (simulation).`,
 st:[`Install a controller.`,`Create Ingress with ingressClassName.`,`Add TLS secret.`],
 c:`apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -3389,7 +3389,7 @@ w:`The community Ingress-NGINX controller (kubernetes/ingress-nginx) was retired
 y:`It was one of the most widely deployed controllers; DevOps engineers must plan migrations.`,
 h:`Options: migrate to Gateway API with a conformant implementation, or to another actively maintained ingress controller (vendor or community). Note: the separately maintained F5/NGINX Inc. controller is a different project.`,
 f:[`Inventory clusters`,`Choose replacement`,`Translate rules/annotations`,`Cut over + test`],
-s:`KN inventoried clusters, found two using ingress-nginx, and planned migration of INSITE routes to Gateway API (simulation).`,
+s:`KN inventoried clusters, found two using ingress-nginx, and planned migration of KN Platform routes to Gateway API (simulation).`,
 st:[`Find ingress-nginx installs.`,`List annotations used.`,`Pick target (Gateway API recommended).`,`Migrate service by service.`],
 c:`kubectl get pods -A -l app.kubernetes.io/name=ingress-nginx  # find installs
 kubectl get ingress -A -o json | jq -r '.items[] | .metadata.namespace + "/" + .metadata.name + " " + ((.metadata.annotations // {}) | keys | join(","))'  # annotations to translate`,l:`bash`,
@@ -3407,7 +3407,7 @@ w:`Gateway API (gateway.networking.k8s.io) is the modern, role-oriented successo
 y:`Portable, expressive routing (header matching, weights for canaries, cross-namespace delegation) without vendor annotations.`,
 h:`Install the Gateway API CRDs and a conformant implementation; routes attach to a Gateway via parentRefs.`,
 f:[`GatewayClass`,`Gateway (listeners)`,`HTTPRoute (rules)`,`Services`],
-s:`KN's platform team runs kn-gateway in namespace gateway; the INSITE team owns its HTTPRoute (simulation).`,
+s:`KN's platform team runs kn-gateway in namespace gateway; the KN Platform team owns its HTTPRoute (simulation).`,
 st:[`Install CRDs + implementation.`,`Create Gateway.`,`Create HTTPRoute.`,`Test routing.`],
 c:`apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
@@ -3452,7 +3452,7 @@ w:`NetworkPolicies restrict pod traffic (ingress/egress) by pod labels, namespac
 y:`Zero-trust inside the cluster: a compromised web pod shouldn't reach the database.`,
 h:`Enforced by the CNI (must support policies). Policies are additive (allow-lists).`,
 f:[`Default deny`,`Allow web → api`,`Allow api → mysql`,`Allow DNS egress`],
-s:`INSITE QA: only insite-api pods may connect to mysql:3306 (simulation).`,
+s:`KN Platform QA: only insite-api pods may connect to mysql:3306 (simulation).`,
 st:[`Add default-deny.`,`Add specific allows.`,`Allow DNS egress.`,`Test.`],
 c:`apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -3490,7 +3490,7 @@ w:`A ConfigMap stores non-confidential configuration as key/value pairs or files
 y:`Same image, different configuration per environment — the Kubernetes version of env files.`,
 h:`Create from literals, files or YAML. Changes to env-based ConfigMaps need a pod restart; mounted files update eventually (not with subPath).`,
 f:[`ConfigMap`,`env / files`,`Pod reads config`],
-s:`INSITE QA and PROD use the same image with different ConfigMaps for LOG_LEVEL and feature flags (simulation).`,
+s:`KN Platform QA and PROD use the same image with different ConfigMaps for LOG_LEVEL and feature flags (simulation).`,
 st:[`Create ConfigMap.`,`Reference from Deployment.`,`Restart pods after env changes.`],
 c:`apiVersion: v1
 kind: ConfigMap
@@ -3515,7 +3515,7 @@ w:`Secrets hold sensitive data (passwords, tokens, TLS certs). Values are base64
 y:`Apps need credentials safely; misunderstandings about base64 cause leaks.`,
 h:`Types: Opaque, kubernetes.io/tls, kubernetes.io/dockerconfigjson (image pulls), service account tokens. stringData lets you write plain values that the API stores encoded.`,
 f:[`Secret`,`RBAC limits reads`,`Encrypted in etcd (configured)`,`Mounted/env in pod`],
-s:`INSITE's mysql-credentials-demo Secret is created by the pipeline from a vault, never committed (simulation).`,
+s:`KN Platform's mysql-credentials-demo Secret is created by the pipeline from a vault, never committed (simulation).`,
 st:[`Create Secret (not from Git plaintext).`,`Restrict RBAC.`,`Mount as file or env.`],
 c:`kubectl -n insite-qa create secret generic mysql-credentials-demo \\
   --from-literal=MYSQL_USER=insite --from-literal=MYSQL_PASSWORD='demo-only-change-me'  # demo values
@@ -3540,7 +3540,7 @@ w:`Containers get env vars from literal values, ConfigMap/Secret keys (valueFrom
 y:`Flexible configuration without rebuilding images.`,
 h:`Precedence: explicit env entries override envFrom keys with the same name.`,
 f:[`env literal`,`valueFrom key`,`envFrom all keys`,`downward API`],
-s:`INSITE API gets DB credentials from a Secret, settings from a ConfigMap, and its pod name for logging (simulation).`,
+s:`KN Platform API gets DB credentials from a Secret, settings from a ConfigMap, and its pod name for logging (simulation).`,
 st:[`Use envFrom for bulk.`,`valueFrom for single keys.`,`Downward API for metadata.`],
 c:`containers:
   - name: api
@@ -3566,7 +3566,7 @@ w:`ConfigMaps and Secrets can be mounted as volumes so each key becomes a file. 
 y:`Many apps read config files (nginx.conf, app.json) and secrets from files is safer than env.`,
 h:`Use items to select keys, defaultMode for permissions, readOnly mounts; subPath mounts don't auto-update.`,
 f:[`ConfigMap/Secret`,`volume`,`files in container`],
-s:`INSITE web's nginx.conf comes from a ConfigMap; the API reads its DB password from /etc/secrets/db_password (simulation).`,
+s:`KN Platform web's nginx.conf comes from a ConfigMap; the API reads its DB password from /etc/secrets/db_password (simulation).`,
 st:[`Define volume from ConfigMap/Secret.`,`Mount read-only.`,`Point app at the file.`],
 c:`spec:
   volumes:
@@ -3597,7 +3597,7 @@ w:`Pod volumes include emptyDir (scratch, lives with the pod), configMap/secret,
 y:`Choose the right lifetime and sharing for each data path.`,
 h:`Volumes are defined at pod level and mounted into containers; emptyDir can be memory-backed (medium: Memory).`,
 f:[`emptyDir (pod life)`,`configMap/secret`,`PVC (persistent)`,`hostPath (avoid)`],
-s:`INSITE's export worker uses an emptyDir for temp files and a PVC for completed reports (simulation).`,
+s:`KN Platform's export worker uses an emptyDir for temp files and a PVC for completed reports (simulation).`,
 st:[`Classify data.`,`Pick volume type.`,`Set size limits.`],
 c:`spec:
   volumes:
@@ -3652,7 +3652,7 @@ w:`A PVC is a namespaced request for storage (size, access mode, StorageClass). 
 y:`Developers ask for storage without knowing the backend.`,
 h:`Pods reference claims by name; StatefulSets create claims per replica.`,
 f:[`PVC request`,`StorageClass provisions`,`PV bound`,`Pod mounts`],
-s:`INSITE requests 10Gi for report outputs in insite-qa (simulation).`,
+s:`KN Platform requests 10Gi for report outputs in insite-qa (simulation).`,
 st:[`Write PVC.`,`Check Bound.`,`Mount in pod.`],
 c:`apiVersion: v1
 kind: PersistentVolumeClaim
@@ -3703,7 +3703,7 @@ w:`Access modes: ReadWriteOnce (one node), ReadOnlyMany, ReadWriteMany (many nod
 y:`Wrong modes cause scheduling failures; wrong policies cause data loss.`,
 h:`Block storage (cloud disks) is usually RWO; file storage (NFS, CephFS) supports RWX.`,
 f:[`RWO`,`ROX`,`RWX`,`RWOP`,`Delete / Retain`],
-s:`INSITE's MySQL uses RWOP to guarantee a single writer; the shared archive uses RWX on NFS (simulation).`,
+s:`KN Platform's MySQL uses RWOP to guarantee a single writer; the shared archive uses RWX on NFS (simulation).`,
 st:[`Match mode to backend.`,`Choose Retain for important data.`],
 c:`spec:
   accessModes: ["ReadWriteOncePod"]  # only one pod may mount it read-write
@@ -3770,7 +3770,7 @@ w:`Requests are the resources the scheduler reserves for a container (CPU, memor
 y:`Correct values prevent noisy neighbours, OOM kills and wasted capacity.`,
 h:`Scheduler places pods where requests fit. CPU is in cores/millicores (500m = 0.5 core), memory in bytes (Mi/Gi). Since v1.38, pod-level resources (spec.resources) and in-place pod-level resize are stable on Linux.`,
 f:[`Requests → scheduling`,`Limits → enforcement`,`OOMKilled / throttling`],
-s:`INSITE API: requests 100m/128Mi, memory limit 256Mi, no CPU limit to avoid throttling latency spikes (team decision, simulation).`,
+s:`KN Platform API: requests 100m/128Mi, memory limit 256Mi, no CPU limit to avoid throttling latency spikes (team decision, simulation).`,
 st:[`Measure usage (kubectl top).`,`Set requests near typical usage.`,`Set memory limit with headroom.`],
 c:`resources:
   requests:
@@ -3792,7 +3792,7 @@ w:`Kubernetes assigns Quality of Service classes: Guaranteed (requests = limits 
 y:`Critical services should survive resource pressure.`,
 h:`QoS is computed from resources and visible in status.qosClass.`,
 f:[`Guaranteed`,`Burstable`,`BestEffort`,`Eviction order`],
-s:`INSITE's MySQL runs Guaranteed; batch exports are Burstable (simulation).`,
+s:`KN Platform's MySQL runs Guaranteed; batch exports are Burstable (simulation).`,
 st:[`Decide criticality.`,`Set resources accordingly.`,`Check qosClass.`],
 c:`kubectl get pod mysql-0 -n insite-qa -o jsonpath='{.status.qosClass}'
 kubectl get pods -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,QOS:.status.qosClass | grep BestEffort`,l:`bash`,
@@ -3843,7 +3843,7 @@ w:`nodeSelector places pods on nodes with given labels. Node affinity adds requi
 y:`Control placement for hardware needs, zones and high availability.`,
 h:`requiredDuringSchedulingIgnoredDuringExecution = hard rule; preferred = soft weight.`,
 f:[`Node labels`,`nodeSelector / affinity`,`Pod anti-affinity`],
-s:`INSITE API replicas use anti-affinity so no two run on the same node (simulation).`,
+s:`KN Platform API replicas use anti-affinity so no two run on the same node (simulation).`,
 st:[`Label nodes.`,`Add affinity rules.`,`Verify placement.`],
 c:`affinity:
   nodeAffinity:
@@ -3891,7 +3891,7 @@ w:`topologySpreadConstraints spread pods evenly across topology domains (nodes, 
 y:`Better HA than anti-affinity for many replicas and multi-zone clusters.`,
 h:`maxSkew limits imbalance; whenUnsatisfiable: DoNotSchedule (hard) or ScheduleAnyway (soft).`,
 f:[`topologyKey zone/node`,`maxSkew`,`even distribution`],
-s:`INSITE web's 6 replicas spread across 3 zones in KN's managed-cluster pilot (simulation).`,
+s:`KN Platform web's 6 replicas spread across 3 zones in KN's managed-cluster pilot (simulation).`,
 st:[`Add constraint.`,`Choose hard or soft.`,`Verify distribution.`],
 c:`topologySpreadConstraints:
   - maxSkew: 1  # max difference between domains
@@ -3911,7 +3911,7 @@ w:`The HPA (autoscaling/v2) changes a workload's replica count based on metrics:
 y:`Handle traffic peaks automatically and save resources at quiet times.`,
 h:`Every ~15s the controller compares metrics with targets and computes desired replicas within min/max; behaviour settings control scale up/down speed. Requires metrics-server (or a metrics adapter).`,
 f:[`metrics-server`,`HPA computes`,`scale Deployment`,`min..max`],
-s:`INSITE API scales 3→10 during month-end reporting (simulation).`,
+s:`KN Platform API scales 3→10 during month-end reporting (simulation).`,
 st:[`Install metrics-server.`,`Set CPU requests.`,`Create HPA.`,`Load test.`],
 c:`apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -3943,7 +3943,7 @@ w:`The VPA (separate add-on) recommends or sets CPU/memory requests based on obs
 y:`Right-sizing requests saves money and prevents OOM kills.`,
 h:`VPA recommender analyses history; updater/admission controller apply changes. Don't combine VPA and HPA on the same CPU/memory metric.`,
 f:[`Observe usage`,`Recommend`,`Apply (optional)`],
-s:`KN runs VPA in recommendation mode to tune INSITE requests quarterly (simulation).`,
+s:`KN runs VPA in recommendation mode to tune KN Platform requests quarterly (simulation).`,
 st:[`Install VPA.`,`Create VPA in Off mode.`,`Review recommendations.`],
 c:`apiVersion: autoscaling.k8s.io/v1
 kind: VerticalPodAutoscaler
@@ -3982,7 +3982,7 @@ w:`A PDB limits voluntary disruptions (drains, upgrades, autoscaler scale-down) 
 y:`Prevents maintenance from taking all replicas down at once.`,
 h:`Eviction API checks PDBs; drains wait when evicting would violate the budget.`,
 f:[`kubectl drain`,`Eviction API`,`PDB check`,`proceed / wait`],
-s:`INSITE API has minAvailable: 2 so node upgrades never drop below 2 ready pods (simulation).`,
+s:`KN Platform API has minAvailable: 2 so node upgrades never drop below 2 ready pods (simulation).`,
 st:[`Create PDB per critical workload.`,`Ensure replicas > minAvailable.`],
 c:`apiVersion: policy/v1
 kind: PodDisruptionBudget
@@ -4006,7 +4006,7 @@ w:`PriorityClasses give pods priority values. When resources are short, the sche
 y:`Ensures critical services run even in a full cluster.`,
 h:`Pods reference priorityClassName; system classes protect cluster components.`,
 f:[`PriorityClass`,`High-priority pod Pending`,`Preempt lower`,`Schedule`],
-s:`INSITE PROD API uses kn-critical; batch exports use kn-batch (low) (simulation).`,
+s:`KN Platform PROD API uses kn-critical; batch exports use kn-batch (low) (simulation).`,
 st:[`Define classes.`,`Assign to workloads.`,`Avoid overusing high priority.`],
 c:`apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
@@ -4032,7 +4032,7 @@ w:`A liveness probe checks whether a container is still working; if it fails rep
 y:`Recovers apps stuck in deadlocks that are "running" but useless.`,
 h:`Probe types: httpGet, tcpSocket, exec, grpc. Settings: initialDelaySeconds, periodSeconds, timeoutSeconds, failureThreshold.`,
 f:[`Probe fails N times`,`kubelet kills container`,`restart`],
-s:`INSITE API once hung on a DB connection pool deadlock; a liveness probe on /livez restarts it automatically (simulation).`,
+s:`KN Platform API once hung on a DB connection pool deadlock; a liveness probe on /livez restarts it automatically (simulation).`,
 st:[`Add a cheap internal endpoint.`,`Configure thresholds generously.`,`Don't check external dependencies.`],
 c:`livenessProbe:
   httpGet: { path: /livez, port: 3000 }
@@ -4055,7 +4055,7 @@ w:`A readiness probe decides whether a pod should receive traffic. Failing readi
 y:`Prevents traffic to pods that are starting, warming caches or temporarily overloaded; essential for zero-downtime rollouts.`,
 h:`Readiness runs for the whole pod lifetime; rollouts wait for new pods to become Ready.`,
 f:[`Probe passes`,`Pod Ready`,`Added to endpoints`],
-s:`INSITE API is Ready only after it connects to MySQL and loads config (simulation).`,
+s:`KN Platform API is Ready only after it connects to MySQL and loads config (simulation).`,
 st:[`Implement /readyz.`,`Configure probe.`,`Watch endpoints during rollout.`],
 c:`readinessProbe:
   httpGet: { path: /readyz, port: 3000 }
@@ -4074,7 +4074,7 @@ w:`A startup probe protects slow-starting containers: liveness and readiness che
 y:`Avoids killing apps (legacy Java, large migrations) before they finish starting.`,
 h:`failureThreshold × periodSeconds = maximum startup time.`,
 f:[`startupProbe running`,`success`,`liveness/readiness begin`],
-s:`INSITE's legacy report service takes up to 2 minutes to warm up; a startup probe allows 150s (simulation).`,
+s:`KN Platform's legacy report service takes up to 2 minutes to warm up; a startup probe allows 150s (simulation).`,
 st:[`Measure startup time.`,`Set startup budget.`,`Keep liveness strict afterwards.`],
 c:`startupProbe:
   httpGet: { path: /livez, port: 8080 }
@@ -4093,7 +4093,7 @@ w:`kubectl logs shows container stdout/stderr (current or --previous instance). 
 y:`Logs explain application failures; events explain platform failures.`,
 h:`Events are namespaced, short-lived (about an hour by default). Logs are per container on the node until rotated.`,
 f:[`logs (app)`,`--previous (crashed)`,`events (platform)`],
-s:`INSITE pod restarted; logs --previous showed the crash stack trace (simulation).`,
+s:`KN Platform pod restarted; logs --previous showed the crash stack trace (simulation).`,
 st:[`Check events.`,`Check current and previous logs.`,`Use label selectors for many pods.`],
 c:`kubectl -n insite-qa get events --sort-by=.lastTimestamp | tail -15
 kubectl -n insite-qa logs deploy/insite-api --tail=100  # one pod of the deployment
@@ -4112,7 +4112,7 @@ w:`kubectl describe summarises an object with related events. kubectl debug adds
 y:`Distroless images have no shell; ephemeral containers let you debug safely.`,
 h:`Ephemeral containers are added via the pods/ephemeralcontainers subresource and can't be removed until the pod is deleted.`,
 f:[`describe`,`debug -it --image`,`--target shares processes`],
-s:`INSITE API (distroless) had network issues; an engineer attached netshoot as an ephemeral container to test DNS (simulation).`,
+s:`KN Platform API (distroless) had network issues; an engineer attached netshoot as an ephemeral container to test DNS (simulation).`,
 st:[`describe for events.`,`kubectl debug with tools image.`,`Exit; delete pod later if needed.`],
 c:`kubectl -n insite-qa describe pod insite-api-7c9d-abcde
 kubectl -n insite-qa debug -it insite-api-7c9d-abcde --image=nicolaka/netshoot --target=api  # ephemeral container
@@ -4132,7 +4132,7 @@ w:`CrashLoopBackOff means a container keeps crashing and the kubelet waits longe
 y:`The most common pod failure; it always has a root cause in logs or config.`,
 h:`Typical causes: app error at startup, missing config/secret, wrong command, failing liveness probe, OOM, dependency unavailable without retries.`,
 f:[`Container exits`,`restart`,`exits again`,`back-off grows`],
-s:`INSITE 1.4.2 crash-looped because DB_HOST was renamed in the ConfigMap but not in the code (simulation).`,
+s:`KN Platform 1.4.2 crash-looped because DB_HOST was renamed in the ConfigMap but not in the code (simulation).`,
 st:[`describe pod (exit code, reason).`,`logs --previous.`,`Fix config/code; roll back if needed.`],
 c:`kubectl -n insite-qa get pod insite-api-7c9d-abcde -o jsonpath='{.status.containerStatuses[0].lastState.terminated}'
 kubectl -n insite-qa logs insite-api-7c9d-abcde --previous --tail=50
@@ -4151,7 +4151,7 @@ w:`ImagePullBackOff / ErrImagePull means the kubelet can't pull the image: wrong
 y:`Very common after new releases or registry changes.`,
 h:`The event message tells you which: "not found", "unauthorized", "i/o timeout", "toomanyrequests".`,
 f:[`Pull`,`Error`,`Back-off retries`],
-s:`INSITE's QA deploy referenced api:1.4.10 which CI never pushed (typo for 1.4.1) (simulation).`,
+s:`KN Platform's QA deploy referenced api:1.4.10 which CI never pushed (typo for 1.4.1) (simulation).`,
 st:[`Read event message.`,`Check image name/tag exists.`,`Check imagePullSecrets.`],
 c:`kubectl -n insite-qa describe pod insite-api-5b4c-xyz | grep -A3 -E 'Failed|Back-off'
 kubectl -n insite-qa get pod insite-api-5b4c-xyz -o jsonpath='{.spec.containers[*].image}{"\\n"}{.spec.imagePullSecrets}'
@@ -4169,7 +4169,7 @@ w:`A pod stays Pending when it can't be scheduled (insufficient CPU/memory, tain
 y:`Pending pods mean capacity or constraint problems.`,
 h:`The scheduler writes FailedScheduling events explaining how many nodes failed each predicate.`,
 f:[`Scheduler filters nodes`,`0 feasible`,`FailedScheduling event`],
-s:`INSITE QA scaled to 10 replicas; 3 stayed Pending with "Insufficient cpu" (simulation).`,
+s:`KN Platform QA scaled to 10 replicas; 3 stayed Pending with "Insufficient cpu" (simulation).`,
 st:[`describe pod → events.`,`Compare requests with node allocatable.`,`Fix constraints or add capacity.`],
 c:`kubectl -n insite-qa describe pod insite-api-7c9d-pend1 | sed -n '/Events/,$p'
 kubectl describe node kn-k8s-worker-01 | sed -n '/Allocated resources/,/Events/p'  # requested vs allocatable`,l:`bash`,
@@ -4186,7 +4186,7 @@ w:`OOMKilled means the container exceeded its memory limit (or the node ran out 
 y:`Memory sizing mistakes cause restarts and outages.`,
 h:`Visible in lastState.terminated.reason. Language runtimes (Node, Java) must be configured to stay under the container limit.`,
 f:[`Usage > limit`,`Kernel OOM killer`,`exit 137`,`restart`],
-s:`INSITE export worker OOMKilled on large months; Node's heap wasn't aligned with the 512Mi limit (simulation).`,
+s:`KN Platform export worker OOMKilled on large months; Node's heap wasn't aligned with the 512Mi limit (simulation).`,
 st:[`Confirm reason.`,`Check usage trend.`,`Raise limit or fix memory use.`],
 c:`kubectl -n insite-qa get pod worker-6f7d-abc -o jsonpath='{.status.containerStatuses[0].lastState.terminated.reason}'
 kubectl -n insite-qa top pod worker-6f7d-abc --containers
@@ -4204,7 +4204,7 @@ w:`metrics-server collects CPU/memory usage from kubelets and serves the Metrics
 y:`Quick live resource view and autoscaling input.`,
 h:`It scrapes kubelet resource endpoints periodically and keeps only recent values in memory.`,
 f:[`kubelet stats`,`metrics-server`,`Metrics API`,`top / HPA`],
-s:`During an incident, kubectl top pods showed one INSITE pod at 950m CPU (simulation).`,
+s:`During an incident, kubectl top pods showed one KN Platform pod at 950m CPU (simulation).`,
 st:[`Install metrics-server.`,`Use top for nodes/pods/containers.`,`Use Prometheus for history.`],
 c:`kubectl top nodes
 kubectl -n insite-qa top pods --sort-by=cpu
@@ -4223,7 +4223,7 @@ w:`Prometheus scrapes and stores time-series metrics (apps, nodes, Kubernetes st
 y:`Trends, SLOs, alerts and capacity planning need history.`,
 h:`ServiceMonitor/PodMonitor CRDs (Prometheus Operator) tell Prometheus what to scrape; Alertmanager routes alerts.`,
 f:[`App /metrics`,`Prometheus scrape`,`Rules → Alertmanager`,`Grafana dashboards`],
-s:`KN alerts when INSITE API error rate > 2% for 5 minutes or p95 latency > 800 ms (simulation).`,
+s:`KN alerts when KN Platform API error rate > 2% for 5 minutes or p95 latency > 800 ms (simulation).`,
 st:[`Install stack.`,`Expose /metrics in app.`,`Create ServiceMonitor.`,`Add alerts.`],
 c:`helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm upgrade --install monitoring prometheus-community/kube-prometheus-stack -n monitoring --create-namespace
@@ -4242,7 +4242,7 @@ w:`Centralised logging collects container logs from every node (via a DaemonSet 
 y:`Pods disappear; their node-local logs disappear too. Incidents need searchable history.`,
 h:`Agents tail /var/log/containers/*.log, enrich with Kubernetes metadata and forward.`,
 f:[`Containers → stdout`,`Node log files`,`DaemonSet agent`,`Central store + search`],
-s:`KN uses a Fluent Bit DaemonSet shipping to the central log platform; INSITE logs JSON with requestId (simulation).`,
+s:`KN uses a Fluent Bit DaemonSet shipping to the central log platform; KN Platform logs JSON with requestId (simulation).`,
 st:[`Log JSON to stdout.`,`Deploy collector DaemonSet.`,`Search by labels (namespace, app).`],
 c:`helm repo add fluent https://fluent.github.io/helm-charts
 helm upgrade --install fluent-bit fluent/fluent-bit -n logging --create-namespace
@@ -4267,7 +4267,7 @@ w:`Humans authenticate to the API via certificates, OIDC tokens or cloud IAM; wo
 y:`Every API request must be identified before authorization.`,
 h:`Each namespace has a default ServiceAccount; create dedicated ones per app and disable token automount when not needed.`,
 f:[`User (OIDC/cert)`,`ServiceAccount (pods)`,`Token`,`API authn`],
-s:`INSITE API doesn't need the Kubernetes API, so automountServiceAccountToken is false; a deploy bot ServiceAccount is used by the pipeline (simulation).`,
+s:`KN Platform API doesn't need the Kubernetes API, so automountServiceAccountToken is false; a deploy bot ServiceAccount is used by the pipeline (simulation).`,
 st:[`Create SA per app.`,`Disable automount when unused.`,`Bind roles.`],
 c:`apiVersion: v1
 kind: ServiceAccount
@@ -4292,7 +4292,7 @@ w:`RBAC grants permissions: Role (namespaced) or ClusterRole (cluster-wide) list
 y:`Least privilege for people and automation.`,
 h:`Permissions are additive (no deny rules). Check with kubectl auth can-i.`,
 f:[`Role (what)`,`Binding (who)`,`Subject (user/group/SA)`],
-s:`INSITE developers can read pods/logs in insite-qa; only the deploy-bot can update Deployments (simulation).`,
+s:`KN Platform developers can read pods/logs in insite-qa; only the deploy-bot can update Deployments (simulation).`,
 st:[`Define Role.`,`Bind to group/SA.`,`Verify with can-i.`],
 c:`apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -4344,7 +4344,7 @@ w:`securityContext sets pod/container security: runAsNonRoot, runAsUser, readOnl
 y:`These settings satisfy the restricted standard and harden containers.`,
 h:`Pod-level fields apply to all containers; container-level overrides.`,
 f:[`runAsNonRoot`,`drop ALL caps`,`no privilege escalation`,`read-only root`,`seccomp RuntimeDefault`],
-s:`All INSITE workloads use this hardened template (simulation).`,
+s:`All KN Platform workloads use this hardened template (simulation).`,
 st:[`Add pod securityContext.`,`Add container securityContext.`,`Add writable emptyDirs as needed.`],
 c:`spec:
   securityContext:
@@ -4374,7 +4374,7 @@ w:`Production secret handling: encrypt Secrets at rest in etcd (EncryptionConfig
 y:`Git must never contain plaintext secrets; etcd backups must not expose them.`,
 h:`ESO reads an external store via a SecretStore and creates/updates Kubernetes Secrets from ExternalSecret objects.`,
 f:[`Vault / cloud store`,`External Secrets Operator`,`K8s Secret`,`Pod`],
-s:`INSITE's MySQL password lives in the company vault; ExternalSecret syncs it into insite-qa every hour (simulation).`,
+s:`KN Platform's MySQL password lives in the company vault; ExternalSecret syncs it into insite-qa every hour (simulation).`,
 st:[`Enable encryption at rest.`,`Install ESO.`,`Define SecretStore and ExternalSecret.`],
 c:`apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -4433,7 +4433,7 @@ w:`Helm is the Kubernetes package manager: charts (templated manifests + default
 y:`Installing complex software (monitoring, databases) and packaging your own apps consistently.`,
 h:`helm renders templates with values and applies them; release history is stored in the cluster (Secrets).`,
 f:[`Chart`,`values`,`helm upgrade --install`,`Release revisions`],
-s:`KN installs kube-prometheus-stack via Helm and packages INSITE as an internal chart (simulation).`,
+s:`KN installs kube-prometheus-stack via Helm and packages KN Platform as an internal chart (simulation).`,
 st:[`Add repo.`,`Install/upgrade with values.`,`Check history; rollback.`],
 c:`helm repo add bitnami https://charts.bitnami.com/bitnami
 helm search repo redis
@@ -4455,7 +4455,7 @@ w:`A chart has Chart.yaml (metadata, version, appVersion), values.yaml (defaults
 y:`Packaging your own apps requires knowing the layout and templating basics.`,
 h:`Templates use {{ .Values.x }}, {{ .Release.Name }}, include helpers, and functions like toYaml, default, quote.`,
 f:[`Chart.yaml`,`values.yaml`,`templates/`,`_helpers.tpl`],
-s:`The internal INSITE chart deploys web, api, services and HTTPRoute with per-environment values (simulation).`,
+s:`The internal KN Platform chart deploys web, api, services and HTTPRoute with per-environment values (simulation).`,
 st:[`helm create.`,`Edit templates.`,`Lint and template.`],
 c:`# charts/insite/templates/deployment-api.yaml (excerpt)
 apiVersion: apps/v1
@@ -4488,7 +4488,7 @@ w:`Environment differences go into values files (values-dev.yaml, values-qa.yaml
 y:`One chart, many environments, minimal duplication.`,
 h:`Later -f files override earlier ones; --set overrides files.`,
 f:[`values.yaml defaults`,`values-qa.yaml`,`--set image.tag`,`rendered manifests`],
-s:`INSITE: dev 1 replica, QA 2, PROD 3 with HPA and stricter resources; image tag set by pipeline (simulation).`,
+s:`KN Platform: dev 1 replica, QA 2, PROD 3 with HPA and stricter resources; image tag set by pipeline (simulation).`,
 st:[`Keep defaults sensible.`,`Env files with differences only.`,`Pipeline sets image tag.`],
 c:`# values-prod.yaml
 image:
@@ -4515,7 +4515,7 @@ w:`Kustomize (built into kubectl as apply -k) customises plain YAML with a base 
 y:`Simple, template-free environment variations; popular with GitOps.`,
 h:`kustomization.yaml lists resources and transformations; overlays reference the base and patch it.`,
 f:[`base/`,`overlays/dev|qa|prod`,`kubectl apply -k`],
-s:`INSITE's plain manifests use Kustomize overlays in the GitOps repo (simulation).`,
+s:`KN Platform's plain manifests use Kustomize overlays in the GitOps repo (simulation).`,
 st:[`Create base.`,`Create overlays with patches.`,`Preview with kubectl kustomize.`],
 c:`# overlays/prod/kustomization.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -4545,7 +4545,7 @@ w:`GitOps: Git is the source of truth for desired cluster state; an in-cluster a
 y:`Auditability, easy rollback (git revert), drift correction, no cluster credentials in CI.`,
 h:`Argo CD Application points to repo/path/revision and destination namespace; sync policies can be automated with prune and self-heal.`,
 f:[`PR merged`,`Argo CD detects`,`Sync to cluster`,`Drift corrected`],
-s:`INSITE's QA and PROD are deployed by Argo CD from the kn-gitops repo; Jenkins only updates image tags via PR (simulation).`,
+s:`KN Platform's QA and PROD are deployed by Argo CD from the kn-gitops repo; Jenkins only updates image tags via PR (simulation).`,
 st:[`Install Argo CD.`,`Create Application.`,`Enable automated sync for non-prod.`],
 c:`apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -4577,7 +4577,7 @@ w:`A common flow: Jenkins builds, tests, scans and pushes the image; then update
 y:`Connects your Jenkins skills to Kubernetes delivery.`,
 h:`Push-based: Jenkins holds a limited kubeconfig and runs helm/kubectl. Pull-based: Jenkins commits the new tag to the GitOps repo; Argo CD deploys.`,
 f:[`Build + push image`,`Update tag (Helm/Git)`,`Rollout`,`Verify`],
-s:`INSITE uses push-based Helm for DEV (fast) and GitOps PRs for QA/PROD (audited) (simulation).`,
+s:`KN Platform uses push-based Helm for DEV (fast) and GitOps PRs for QA/PROD (audited) (simulation).`,
 st:[`Build/push image.`,`Deploy with helm --atomic using a namespaced SA kubeconfig.`,`Verify rollout status.`],
 c:`pipeline {
   agent { label 'docker' }
@@ -4644,7 +4644,7 @@ w:`Rolling updates are built in. Blue-green runs two versions and switches traff
 y:`Lower risk releases with fast rollback.`,
 h:`Blue-green: two Deployments, switch Service selector/Route backend. Canary: weighted backendRefs, analyse metrics, promote or abort.`,
 f:[`v1 100%`,`canary 10%`,`metrics OK?`,`v2 100%`],
-s:`INSITE PROD releases use a 10% → 50% → 100% canary via HTTPRoute weights, watching error rate (simulation).`,
+s:`KN Platform PROD releases use a 10% → 50% → 100% canary via HTTPRoute weights, watching error rate (simulation).`,
 st:[`Deploy v2 alongside v1.`,`Shift weight.`,`Check metrics.`,`Promote or roll back.`],
 c:`# HTTPRoute canary step (Gateway API)
 rules:
@@ -4666,7 +4666,7 @@ w:`App HA combines multiple replicas, anti-affinity/topology spread, readiness p
 y:`Node failures and upgrades shouldn't cause outages.`,
 h:`Spread replicas, keep minimum available during disruptions, drain connections on SIGTERM.`,
 f:[`≥2 replicas`,`spread across nodes/zones`,`PDB`,`probes + graceful shutdown`],
-s:`INSITE API: 3 replicas, zone spread, PDB minAvailable 2, preStop sleep 5s (simulation).`,
+s:`KN Platform API: 3 replicas, zone spread, PDB minAvailable 2, preStop sleep 5s (simulation).`,
 st:[`Replicas ≥2.`,`Spread.`,`PDB.`,`Graceful shutdown.`],
 c:`spec:
   replicas: 3
@@ -4730,7 +4730,7 @@ w:`Cost optimisation: right-size requests (VPA recommendations), autoscale pods 
 y:`Over-provisioned requests are the biggest source of Kubernetes waste.`,
 h:`Measure requested vs used resources per workload; adjust and autoscale.`,
 f:[`Measure usage vs requests`,`Right-size`,`Autoscale`,`Report per team`],
-s:`KN found INSITE QA requested 4x its real CPU; right-sizing freed two nodes (simulation).`,
+s:`KN found KN Platform QA requested 4x its real CPU; right-sizing freed two nodes (simulation).`,
 st:[`Compare top vs requests.`,`Apply VPA recommendations.`,`Enable autoscaling.`,`Report costs.`],
 c:`kubectl -n insite-qa top pods  # actual usage
 kubectl -n insite-qa get pods -o custom-columns=NAME:.metadata.name,CPU_REQ:.spec.containers[0].resources.requests.cpu,MEM_REQ:.spec.containers[0].resources.requests.memory`,l:`bash`,
@@ -4747,7 +4747,7 @@ w:`Multi-tenancy shares a cluster among teams/customers with isolation: namespac
 y:`Platform teams host many apps safely on shared infrastructure.`,
 h:`Soft multi-tenancy (trusted teams) relies on namespaces and policies; hard multi-tenancy (untrusted tenants) needs stronger isolation.`,
 f:[`Namespace per tenant`,`RBAC + quota`,`NetworkPolicy + PSA`,`Dedicated nodes (optional)`],
-s:`KN's nonprod cluster hosts INSITE, billing and HR apps, each in labelled namespaces with default-deny policies (simulation).`,
+s:`KN's nonprod cluster hosts KN Platform, billing and HR apps, each in labelled namespaces with default-deny policies (simulation).`,
 st:[`Namespace template per team.`,`Apply RBAC, quotas, policies automatically.`],
 o:`Tenant onboarding: one PR creates namespace, roles, quota, policies.`,
 m:[`Giving tenants cluster-wide permissions.`],
@@ -4763,7 +4763,7 @@ w:`Policy engines validate, mutate and generate resources at admission: require 
 y:`Guardrails scale better than manual reviews.`,
 h:`Policies run as admission webhooks (or built-in), often in audit mode first with reports.`,
 f:[`Policy repo`,`Admission check`,`Reports (audit)`,`Enforce`],
-s:`KN requires resources.limits.memory and team labels on all INSITE workloads (simulation).`,
+s:`KN requires resources.limits.memory and team labels on all KN Platform workloads (simulation).`,
 st:[`Pick engine.`,`Write policies in Git.`,`Audit, fix, enforce.`],
 c:`apiVersion: kyverno.io/v1
 kind: ClusterPolicy
@@ -4792,7 +4792,7 @@ w:`Incident response for Kubernetes: detect via alerts, assess blast radius (nam
 y:`Speed and calm process matter more than heroics.`,
 h:`Use a triage checklist: what changed? (deploys, config, upgrades) → workload health → node health → control plane → dependencies.`,
 f:[`Alert`,`Triage`,`Mitigate`,`Communicate`,`Review`],
-s:`KN incident (simulation): INSITE PROD 5xx spike after release 1.4.2; on-call ran helm rollback within 6 minutes, then investigated a missing ConfigMap key.`,
+s:`KN incident (simulation): KN Platform PROD 5xx spike after release 1.4.2; on-call ran helm rollback within 6 minutes, then investigated a missing ConfigMap key.`,
 st:[`Check recent changes.`,`Check workload/node health.`,`Mitigate with rollback.`,`Write review.`],
 c:`kubectl -n insite-prod rollout history deploy/insite-api  # what changed?
 kubectl -n insite-prod get pods -o wide | grep -v Running  # unhealthy pods
@@ -4812,7 +4812,7 @@ w:`A production readiness checklist verifies each service before launch: resourc
 y:`Consistent quality across teams and fewer incidents.`,
 h:`Automate checks (policies, linters like kube-linter/kube-score) and review the rest.`,
 f:[`Reliability`,`Security`,`Observability`,`Operability`],
-s:`INSITE passed KN's 20-point checklist before moving PROD traffic to Kubernetes (simulation).`,
+s:`KN Platform passed KN's 20-point checklist before moving PROD traffic to Kubernetes (simulation).`,
 st:[`Run linters.`,`Review checklist.`,`Sign off with owners.`],
 c:`kube-linter lint charts/insite/  # static checks on manifests/charts
 kube-score score <(helm template insite ./charts/insite -f values-prod.yaml)  # scores best practices`,l:`bash`,
@@ -4918,17 +4918,17 @@ const GLOSSARY = [
 ];
 
 const IQ = [
-{c:`Beginner`,q:`What is the difference between a container and a virtual machine?`,a:`A VM virtualises hardware and runs its own guest OS kernel; a container is an isolated process sharing the host kernel, using namespaces and cgroups. Containers are lighter and faster; VMs isolate more strongly.`,e:`KN runs INSITE containers on a few VMs: VMs provide the isolation boundary, containers provide packaging and density.`,f:`Can a Linux container run on a Windows kernel directly?`,k:[`kernel`,`namespace`,`cgroup`,`lightweight`,`guest os`]},
+{c:`Beginner`,q:`What is the difference between a container and a virtual machine?`,a:`A VM virtualises hardware and runs its own guest OS kernel; a container is an isolated process sharing the host kernel, using namespaces and cgroups. Containers are lighter and faster; VMs isolate more strongly.`,e:`KN runs KN Platform containers on a few VMs: VMs provide the isolation boundary, containers provide packaging and density.`,f:`Can a Linux container run on a Windows kernel directly?`,k:[`kernel`,`namespace`,`cgroup`,`lightweight`,`guest os`]},
 {c:`Beginner`,q:`Image vs container?`,a:`An image is a read-only, layered template; a container is a running (or stopped) instance with its own writable layer that's discarded when removed.`,e:`Two containers from nginx:1.27-alpine have independent writable layers.`,f:`Where should persistent data go?`,k:[`read-only`,`layer`,`instance`,`writable`]},
-{c:`Beginner`,q:`What is a Dockerfile and name five instructions.`,a:`A recipe to build an image. Common instructions: FROM, RUN, COPY, WORKDIR, ENV, EXPOSE, USER, CMD, ENTRYPOINT, HEALTHCHECK.`,e:`INSITE API Dockerfile: FROM node:22-alpine, WORKDIR /app, COPY package*.json, RUN npm ci, CMD ["node","server.js"].`,f:`CMD vs ENTRYPOINT?`,k:[`from`,`run`,`copy`,`cmd`,`entrypoint`]},
-{c:`Beginner`,q:`What is a Pod?`,a:`The smallest deployable unit in Kubernetes: one or more containers sharing a network namespace (one IP) and volumes, scheduled together on one node.`,e:`A pod with the INSITE API and a log-tailer sidecar sharing an emptyDir.`,f:`Why not create bare pods in production?`,k:[`smallest`,`containers`,`ip`,`node`,`volume`]},
-{c:`Intermediate`,q:`How do you make Docker images smaller?`,a:`Use minimal bases, multi-stage builds, production-only dependencies, clean package caches in the same RUN, .dockerignore, and drop build tools from the final stage.`,e:`INSITE API 1.2GB → 160MB with alpine + multi-stage + npm prune.`,f:`Why doesn't deleting files in a later layer help?`,k:[`multi-stage`,`alpine`,`cache`,`dockerignore`,`layer`]},
-{c:`Intermediate`,q:`Explain Docker networking for a multi-container app.`,a:`Put services on a user-defined bridge network; they resolve each other by name via Docker's embedded DNS. Publish only the entrypoint with -p, keep databases on internal networks.`,e:`INSITE: web on front network, api on front+back, mysql on internal back network.`,f:`Why can't containers on the default bridge resolve names?`,k:[`user-defined`,`dns`,`bridge`,`publish`,`internal`]},
+{c:`Beginner`,q:`What is a Dockerfile and name five instructions.`,a:`A recipe to build an image. Common instructions: FROM, RUN, COPY, WORKDIR, ENV, EXPOSE, USER, CMD, ENTRYPOINT, HEALTHCHECK.`,e:`KN Platform API Dockerfile: FROM node:22-alpine, WORKDIR /app, COPY package*.json, RUN npm ci, CMD ["node","server.js"].`,f:`CMD vs ENTRYPOINT?`,k:[`from`,`run`,`copy`,`cmd`,`entrypoint`]},
+{c:`Beginner`,q:`What is a Pod?`,a:`The smallest deployable unit in Kubernetes: one or more containers sharing a network namespace (one IP) and volumes, scheduled together on one node.`,e:`A pod with the KN Platform API and a log-tailer sidecar sharing an emptyDir.`,f:`Why not create bare pods in production?`,k:[`smallest`,`containers`,`ip`,`node`,`volume`]},
+{c:`Intermediate`,q:`How do you make Docker images smaller?`,a:`Use minimal bases, multi-stage builds, production-only dependencies, clean package caches in the same RUN, .dockerignore, and drop build tools from the final stage.`,e:`KN Platform API 1.2GB → 160MB with alpine + multi-stage + npm prune.`,f:`Why doesn't deleting files in a later layer help?`,k:[`multi-stage`,`alpine`,`cache`,`dockerignore`,`layer`]},
+{c:`Intermediate`,q:`Explain Docker networking for a multi-container app.`,a:`Put services on a user-defined bridge network; they resolve each other by name via Docker's embedded DNS. Publish only the entrypoint with -p, keep databases on internal networks.`,e:`KN Platform: web on front network, api on front+back, mysql on internal back network.`,f:`Why can't containers on the default bridge resolve names?`,k:[`user-defined`,`dns`,`bridge`,`publish`,`internal`]},
 {c:`Intermediate`,q:`What does a Deployment do?`,a:`Declares desired replicas of a pod template and manages them through ReplicaSets, providing self-healing, scaling, rolling updates and rollbacks.`,e:`kubectl set image deploy/insite-api api=...:1.4.1 then rollout undo if needed.`,f:`What do maxSurge and maxUnavailable control?`,k:[`replicaset`,`replicas`,`rolling`,`rollback`]},
-{c:`Intermediate`,q:`Explain Kubernetes Service types.`,a:`ClusterIP (internal VIP), NodePort (port on every node), LoadBalancer (external LB from cloud/MetalLB), ExternalName (DNS alias); headless (clusterIP None) returns pod IPs.`,e:`INSITE API is ClusterIP; the Gateway's data plane is exposed by a LoadBalancer.`,f:`How does a Service find pods?`,k:[`clusterip`,`nodeport`,`loadbalancer`,`selector`]},
-{c:`Advanced`,q:`Liveness vs readiness vs startup probes?`,a:`Liveness restarts unhealthy containers; readiness controls whether a pod receives traffic; startup delays other probes for slow starters.`,e:`INSITE: /livez for liveness, /readyz (DB connected) for readiness, startup probe for the legacy report service.`,f:`Why shouldn't liveness check the database?`,k:[`restart`,`traffic`,`endpoints`,`startup`]},
+{c:`Intermediate`,q:`Explain Kubernetes Service types.`,a:`ClusterIP (internal VIP), NodePort (port on every node), LoadBalancer (external LB from cloud/MetalLB), ExternalName (DNS alias); headless (clusterIP None) returns pod IPs.`,e:`KN Platform API is ClusterIP; the Gateway's data plane is exposed by a LoadBalancer.`,f:`How does a Service find pods?`,k:[`clusterip`,`nodeport`,`loadbalancer`,`selector`]},
+{c:`Advanced`,q:`Liveness vs readiness vs startup probes?`,a:`Liveness restarts unhealthy containers; readiness controls whether a pod receives traffic; startup delays other probes for slow starters.`,e:`KN Platform: /livez for liveness, /readyz (DB connected) for readiness, startup probe for the legacy report service.`,f:`Why shouldn't liveness check the database?`,k:[`restart`,`traffic`,`endpoints`,`startup`]},
 {c:`Advanced`,q:`How do you manage secrets in Kubernetes securely?`,a:`Never commit plaintext; encrypt etcd at rest; restrict RBAC on secrets; sync from a vault with External Secrets or CSI driver (or Sealed Secrets/SOPS in Git); mount as files; rotate.`,e:`ExternalSecret syncs insite/qa/mysql from the company vault into mysql-credentials-demo hourly.`,f:`Is base64 encryption?`,k:[`vault`,`rbac`,`encryption`,`external secrets`,`base64`]},
-{c:`Advanced`,q:`Helm vs Kustomize?`,a:`Helm packages templated charts with values and release history/rollbacks; Kustomize patches plain YAML using bases and overlays without templating. Many teams use both (Helm for third-party, Kustomize for own apps).`,e:`kube-prometheus-stack via Helm; INSITE overlays via Kustomize in GitOps.`,f:`How does Argo CD fit with them?`,k:[`chart`,`values`,`overlay`,`template`,`release`]},
+{c:`Advanced`,q:`Helm vs Kustomize?`,a:`Helm packages templated charts with values and release history/rollbacks; Kustomize patches plain YAML using bases and overlays without templating. Many teams use both (Helm for third-party, Kustomize for own apps).`,e:`kube-prometheus-stack via Helm; KN Platform overlays via Kustomize in GitOps.`,f:`How does Argo CD fit with them?`,k:[`chart`,`values`,`overlay`,`template`,`release`]},
 {c:`Advanced`,q:`What is GitOps?`,a:`Git holds declarative desired state; an in-cluster agent (Argo CD/Flux) pulls and reconciles continuously; changes and rollbacks happen via commits/PRs.`,e:`Jenkins opens a PR bumping the image tag in kn-gitops; Argo CD syncs insite-qa.`,f:`Push vs pull deployments?`,k:[`git`,`reconcile`,`argo`,`pull request`]},
 {c:`Real-world scenario`,q:`Pods are Pending after scaling to 10 replicas. What do you do?`,a:`kubectl describe pod to read FailedScheduling; compare requests with node allocatable; check taints, affinity, PVCs; right-size requests or add nodes (Cluster Autoscaler).`,e:`"0/4 nodes available: 3 Insufficient cpu" — requests were 1 CPU while usage was 120m.`,f:`How does Cluster Autoscaler decide to add nodes?`,k:[`describe`,`failedscheduling`,`requests`,`capacity`,`taint`]},
 {c:`Real-world scenario`,q:`A release causes 5xx errors in production. Walk through your response.`,a:`Confirm impact on dashboards, check what changed (rollout history), mitigate quickly with rollout undo/helm rollback, communicate, then investigate logs/events and write a blameless review.`,e:`helm -n insite-prod rollback insite restored service in 6 minutes (simulation).`,f:`How would canary releases have reduced impact?`,k:[`rollback`,`history`,`dashboards`,`communicate`,`review`]},
@@ -4938,14 +4938,14 @@ const IQ = [
 {c:`Troubleshooting`,q:`A Service has no endpoints. Why?`,a:`Selector doesn't match pod labels, pods aren't Ready (readiness failing), or pods are in another namespace.`,e:`Service selected app=insite-api but pods had app=insite_api.`,f:`How do you list endpoints?`,k:[`selector`,`labels`,`ready`,`namespace`]},
 {c:`Architecture`,q:`Describe Kubernetes control plane components.`,a:`kube-apiserver (front door), etcd (state), kube-scheduler (placement), kube-controller-manager (reconciliation loops), cloud-controller-manager (cloud integrations).`,e:`Creating a Deployment flows through all of them before the kubelet starts containers.`,f:`Which component talks to etcd?`,k:[`apiserver`,`etcd`,`scheduler`,`controller`]},
 {c:`Architecture`,q:`What happened to Docker support in Kubernetes?`,a:`dockershim was removed in v1.24; kubelets use CRI runtimes (containerd, CRI-O). Images built with Docker are OCI images and still run.`,e:`KN nodes run containerd 2.x while developers build with Docker.`,f:`What tool inspects containers on a CRI node?`,k:[`dockershim`,`cri`,`containerd`,`oci`]},
-{c:`Pipeline / YAML coding`,q:`Write the key parts of a Deployment manifest.`,a:`apiVersion apps/v1, kind Deployment, metadata.name, spec.replicas, spec.selector.matchLabels matching spec.template.metadata.labels, containers with image, ports, resources and probes.`,e:`See Module 12 → Deployments for the INSITE manifest.`,f:`What happens if the selector doesn't match template labels?`,k:[`selector`,`template`,`replicas`,`resources`,`apps/v1`]},
-{c:`Pipeline / YAML coding`,q:`How would Jenkins deploy to Kubernetes?`,a:`Build/scan/push image with immutable tag, then helm upgrade --install --atomic using a namespaced service-account kubeconfig, or commit the new tag to a GitOps repo for Argo CD; verify rollout status.`,e:`INSITE: Helm push-based for DEV, GitOps PR for QA/PROD.`,f:`Why avoid cluster-admin credentials in Jenkins?`,k:[`helm`,`image`,`gitops`,`rollout`,`credentials`]},
-{c:`Production DevOps`,q:`How do you secure workloads with Pod Security and securityContext?`,a:`Label namespaces with pod-security.kubernetes.io/enforce=restricted and set runAsNonRoot, drop ALL capabilities, allowPrivilegeEscalation false, seccomp RuntimeDefault, readOnlyRootFilesystem.`,e:`All INSITE namespaces enforce restricted.`,f:`What replaced PodSecurityPolicy?`,k:[`restricted`,`nonroot`,`capabilities`,`seccomp`,`readonly`]},
-{c:`Production DevOps`,q:`What should teams using ingress-nginx do in 2026?`,a:`It was retired in March 2026 with no further security fixes; inventory usage, translate annotations, and migrate to Gateway API or another maintained controller.`,e:`KN migrated INSITE routes to HTTPRoutes on kn-gateway (simulation).`,f:`Name the three core Gateway API resources.`,k:[`retired`,`gateway api`,`migrate`,`security`]}
+{c:`Pipeline / YAML coding`,q:`Write the key parts of a Deployment manifest.`,a:`apiVersion apps/v1, kind Deployment, metadata.name, spec.replicas, spec.selector.matchLabels matching spec.template.metadata.labels, containers with image, ports, resources and probes.`,e:`See Module 12 → Deployments for the KN Platform manifest.`,f:`What happens if the selector doesn't match template labels?`,k:[`selector`,`template`,`replicas`,`resources`,`apps/v1`]},
+{c:`Pipeline / YAML coding`,q:`How would Jenkins deploy to Kubernetes?`,a:`Build/scan/push image with immutable tag, then helm upgrade --install --atomic using a namespaced service-account kubeconfig, or commit the new tag to a GitOps repo for Argo CD; verify rollout status.`,e:`KN Platform: Helm push-based for DEV, GitOps PR for QA/PROD.`,f:`Why avoid cluster-admin credentials in Jenkins?`,k:[`helm`,`image`,`gitops`,`rollout`,`credentials`]},
+{c:`Production DevOps`,q:`How do you secure workloads with Pod Security and securityContext?`,a:`Label namespaces with pod-security.kubernetes.io/enforce=restricted and set runAsNonRoot, drop ALL capabilities, allowPrivilegeEscalation false, seccomp RuntimeDefault, readOnlyRootFilesystem.`,e:`All KN Platform namespaces enforce restricted.`,f:`What replaced PodSecurityPolicy?`,k:[`restricted`,`nonroot`,`capabilities`,`seccomp`,`readonly`]},
+{c:`Production DevOps`,q:`What should teams using ingress-nginx do in 2026?`,a:`It was retired in March 2026 with no further security fixes; inventory usage, translate annotations, and migrate to Gateway API or another maintained controller.`,e:`KN migrated KN Platform routes to HTTPRoutes on kn-gateway (simulation).`,f:`Name the three core Gateway API resources.`,k:[`retired`,`gateway api`,`migrate`,`security`]}
 ];
 
 const WORK = {
-  company:`KN Technologies Pvt Ltd.`, project:`INSITE Application`,
+  company:`KN Technologies Pvt Ltd.`, project:`KN Platform Application`,
   registry:`registry.kntech.local`,
   cluster:{name:`kn-k8s-cluster`,api:`k8s-api.kntech.local:6443`,version:`v1.37.3 (simulated)`,runtime:`containerd 2.x (simulated)`},
   nodes:[
@@ -4965,10 +4965,10 @@ const WORK = {
     {id:`insite-tls-demo`,type:`kubernetes.io/tls`,ns:`gateway`,desc:`TLS certificate for *.kntech.local`},
     {id:`kubeconfig-insite-dev-demo`,type:`Jenkins secret file`,ns:`Jenkins`,desc:`Namespaced deploy ServiceAccount kubeconfig for insite-dev`}
   ],
-  team:[[`Anil (fictional)`,`Platform engineer — cluster, Gateway, GitOps`],[`Priya (fictional)`,`INSITE tech lead — Dockerfiles, Helm chart`],[`Rahul (fictional)`,`Release manager — approves PROD sync`],[`Meena (fictional)`,`QA lead — E2E on insite-qa`]]
+  team:[[`Anil (fictional)`,`Platform engineer — cluster, Gateway, GitOps`],[`Priya (fictional)`,`KN Platform tech lead — Dockerfiles, Helm chart`],[`Rahul (fictional)`,`Release manager — approves PROD sync`],[`Meena (fictional)`,`QA lead — E2E on insite-qa`]]
 };
 
-const COMPOSE_INSITE = `name: insite
+const COMPOSE_KN Platform = `name: insite
 services:
   web:
     image: registry.kntech.local/insite/web:1.4.0
@@ -5009,7 +5009,7 @@ secrets:
     file: ./secrets/mysql_root.txt   # demo file only`;
 
 const DOCKERFILES = {
-'INSITE API (good)':`# syntax=docker/dockerfile:1
+'KN Platform API (good)':`# syntax=docker/dockerfile:1
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package*.json ./
@@ -5026,7 +5026,7 @@ USER node
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s CMD wget -qO- http://localhost:3000/health || exit 1
 CMD ["node", "dist/server.js"]`,
-'INSITE Web (multi-stage)':`FROM node:22-alpine AS build
+'KN Platform Web (multi-stage)':`FROM node:22-alpine AS build
 WORKDIR /src
 COPY package*.json ./
 RUN npm ci
@@ -5057,7 +5057,7 @@ CMD ["python", "-m", "src.report"]`
 };
 
 const MANIFESTS = {
-'Deployment + Service (INSITE API)':`apiVersion: apps/v1
+'Deployment + Service (KN Platform API)':`apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: insite-api
@@ -5875,7 +5875,7 @@ const SECTIONS = ['Learning objectives','What is it?','Why do we need it?','How 
 function objectives(t) {
   const T = t.t.replace(/[?.]$/, '');
   const o = [`Define ${T.toLowerCase().startsWith('what') ? T.replace(/^What (is|are) /i, '') : T} and where it fits in a Docker/Kubernetes setup`, `Explain the problem it solves: ${firstSentence(t.y, 110).replace(/\.$/, '')}`];
-  if (t.st) o.push(`Carry out the ${t.st.length} implementation steps for the KN Technologies INSITE scenario`);
+  if (t.st) o.push(`Carry out the ${t.st.length} implementation steps for the KN Technologies KN Platform scenario`);
   if (t.c) o.push(`Read every line of the ${langName(t.l).toLowerCase()} example and predict its output`);
   o.push(`Recognise ${t.mis.length} common mistake${t.mis.length > 1 ? 's' : ''} and troubleshoot typical failures`);
   return o;
@@ -5896,7 +5896,7 @@ function viewLesson(id) {
     `<p>${esc(t.y)}</p>`,
     `<p>${esc(t.h)}</p>`,
     `${flowHTML(t.f || ['Input', 'Docker / Kubernetes', 'Result'])}<p class="small muted mt8">Read the flow from left to right; each box is one stage of how ${esc(t.t.replace(/[?.]$/, '').toLowerCase())} works in practice.</p>`,
-    `<div class="note in"><b>KN Technologies · INSITE</b> <span class="sim" style="margin-left:6px">SIMULATION</span><p class="mt8 mb0">${esc(t.s)}</p></div>`,
+    `<div class="note in"><b>KN Technologies · KN Platform</b> <span class="sim" style="margin-left:6px">SIMULATION</span><p class="mt8 mb0">${esc(t.s)}</p></div>`,
     t.st ? `<ol class="steps">${t.st.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : '<p>Follow the steps described above in your terminal or editor.</p>',
     t.c ? codeBlock(t.c, t.l) + (plugins.length ? `<div class="row wrap tiny"><span class="muted">Provided by:</span>${plugins.map(p => `<span class="pill ${/add-on|tool|Needs|CNI|plugin|Operator|CLI|buildx/i.test(p) ? 'wa' : 'p'}">${esc(p)}</span>`).join('')}</div>` : '') : '<p class="muted">This topic is configured through the Jenkins UI or is conceptual, so there is no code to run. The steps above are the implementation.</p>',
     lines.length ? `<table class="lbl">${lines.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>` : '<p class="muted">No code example for this topic — see the step-by-step section.</p>',
@@ -6116,7 +6116,7 @@ function ctrLogs(c) {
   if (/hello-world/.test(img)) return ['Hello from Docker!', 'This message shows that your installation appears to be working correctly.'];
   if (/nginx|insite\/web/.test(img)) return ['/docker-entrypoint.sh: Configuration complete; ready for start up', `${new Date().toISOString()} [notice] 1#1: nginx/1.27.x`, `${new Date().toISOString()} [notice] 1#1: start worker processes`];
   if (/mysql/.test(img)) return c.env.some(e => /MYSQL_(ROOT_PASSWORD|ALLOW_EMPTY|RANDOM_ROOT)/.test(e)) ? ['[Entrypoint]: Initializing database files', '[Server] /usr/sbin/mysqld: ready for connections. Version: \'8.4.x\'  port: 3306'] : ['[ERROR] [Entrypoint]: Database is uninitialized and password option is not specified', '    You need to specify one of the following as an environment variable:', '    - MYSQL_ROOT_PASSWORD', '    - MYSQL_ALLOW_EMPTY_PASSWORD', '    - MYSQL_RANDOM_ROOT_PASSWORD'];
-  if (/insite\/api/.test(img)) return [`INSITE API ${img.split(':')[1] || ''} starting (simulated)`, c.env.some(e => e.startsWith('DB_HOST=')) ? 'Connected to MySQL, listening on :3000' : 'Error: connect ECONNREFUSED 127.0.0.1:3306 (set DB_HOST)'];
+  if (/insite\/api/.test(img)) return [`KN Platform API ${img.split(':')[1] || ''} starting (simulated)`, c.env.some(e => e.startsWith('DB_HOST=')) ? 'Connected to MySQL, listening on :3000' : 'Error: connect ECONNREFUSED 127.0.0.1:3306 (set DB_HOST)'];
   if (/redis/.test(img)) return ['* Ready to accept connections tcp'];
   return c.cmd ? [c.out || ''] : ['(no output)'];
 }
@@ -6146,7 +6146,7 @@ function dockerRun(args, out) {
   if (o.it && c.status === 'Up') out('l-mu', '(simulator: interactive shells are not emulated; try docker exec <name> <command>)');
 }
 function dockerBuildFromLab(tag, out) {
-  const src = (DF && DF.src) || DOCKERFILES['INSITE API (good)'];
+  const src = (DF && DF.src) || DOCKERFILES['KN Platform API (good)'];
   const res = simulateBuild(src, tag || 'insite/app:dev'); res.lines.forEach(l => out(l[0], l[1]));
 }
 function dockerCmd(cmd, out) {
@@ -6158,7 +6158,7 @@ function dockerCmd(cmd, out) {
   const r2 = a.slice(2);
   switch (c1) {
     case undefined: case 'help': case '--help':
-      ['Simulated docker commands:', '  run [-d] [--name N] [-p H:C] [-e K=V] [-v VOL:/path] [--network NET] [--rm] IMAGE [CMD]', '  ps [-a] [-q] | images | pull IMG | build -t TAG . | tag SRC DST | push IMG | rmi IMG', '  stop|start|restart|rm [-f]|kill NAME | logs NAME | exec NAME CMD | inspect NAME | stats --no-stream', '  network ls|create|rm|inspect | volume ls|create|rm|inspect', '  compose up -d|down|ps (INSITE stack) | system df | system prune -f | version | info | clear'].forEach(l => out('l-in', l)); return;
+      ['Simulated docker commands:', '  run [-d] [--name N] [-p H:C] [-e K=V] [-v VOL:/path] [--network NET] [--rm] IMAGE [CMD]', '  ps [-a] [-q] | images | pull IMG | build -t TAG . | tag SRC DST | push IMG | rmi IMG', '  stop|start|restart|rm [-f]|kill NAME | logs NAME | exec NAME CMD | inspect NAME | stats --no-stream', '  network ls|create|rm|inspect | volume ls|create|rm|inspect', '  compose up -d|down|ps (KN Platform stack) | system df | system prune -f | version | info | clear'].forEach(l => out('l-in', l)); return;
     case 'version': out('', 'Client: Docker Engine - Community'); out('', ' Version:           29.x (simulated)'); out('', 'Server: Docker Engine - Community'); out('', ' Engine:  Version: 29.x (simulated)'); out('', ' containerd: Version: 2.x'); out('', ' runc:       Version: 1.x'); return;
     case 'info': out('', `Containers: ${D.containers.length}  Running: ${D.containers.filter(c => c.status === 'Up').length}  Stopped: ${D.containers.filter(c => c.status !== 'Up').length}`); out('', `Images: ${D.images.length}`); out('', 'Storage Driver: overlayfs (containerd image store)'); out('', 'Cgroup Version: 2'); out('', 'Docker Root Dir: /var/lib/docker'); out('', 'Security Options: apparmor seccomp (profile=builtin) cgroupns'); return;
     case 'run': dockerRun(r2, out); save(); return;
@@ -6209,7 +6209,7 @@ function composeCli(args, out) {
   if (sub === 'up') { composeUp(COMPOSE_SCEN || 'healthy', out, () => {}); return; }
   if (sub === 'down') { const n = S.lab.docker.containers.filter(c => c.name.startsWith('insite-')).length; S.lab.docker.containers = S.lab.docker.containers.filter(c => !c.name.startsWith('insite-')); out('', `[+] Running ${n + 1}/${n + 1}`); out('', ' ✔ Containers insite-web-1, insite-api-1, insite-mysql-1  Removed'); out('', ' ✔ Network insite_front, insite_back                       Removed'); out('l-mu', args.includes('-v') ? ' ✔ Volume insite_mysql-data Removed' : ' (volume insite_mysql-data kept — use down -v to delete it)'); if (args.includes('-v')) S.lab.docker.volumes = S.lab.docker.volumes.filter(v => v.name !== 'insite_mysql-data'); save(); return; }
   if (sub === 'ps') { const l = S.lab.docker.containers.filter(c => c.name.startsWith('insite-')); if (!l.length) { out('l-mu', 'NAME   IMAGE   SERVICE   STATUS (none — run docker compose up -d)'); return; } table([['NAME', 'SERVICE', 'STATUS', 'PORTS']].concat(l.map(c => [c.name, c.name.split('-')[1], c.status + (c.health ? ` (${c.health})` : ''), c.ports.join(',')]))).forEach(x => out('', x)); return; }
-  if (sub === 'config') { COMPOSE_INSITE.split('\n').forEach(l => out('', l)); return; }
+  if (sub === 'config') { COMPOSE_KN Platform.split('\n').forEach(l => out('', l)); return; }
   out('l-er', `compose ${sub || ''}: not supported in simulator (try up -d, down, ps, config)`);
 }
 
@@ -6279,7 +6279,7 @@ function composeUp(scen, out, onState) {
     () => { if (scen === 'dbfail') { set('mysql', 'Unhealthy'); out('l-er', ' ✘ Container insite-mysql-1  Error'); out('l-er', 'dependency failed to start: container insite-mysql-1 is unhealthy'); out('l-mu', 'Hint: docker compose logs mysql → "Access denied" / missing MYSQL_ROOT_PASSWORD_FILE secret file'); finish(false); return true; } set('mysql', 'Healthy'); out('l-ok', ' ✔ Container insite-mysql-1  Healthy'); },
     () => { set('api', 'Starting'); out('', ' ✔ Container insite-api-1    Started'); },
     () => { if (scen === 'apicrash') { set('api', 'Restarting'); out('l-er', ' ✘ Container insite-api-1    Error'); out('l-er', 'dependency failed to start: container insite-api-1 exited (1)'); out('l-mu', 'Hint: docker compose logs api → "Error: DB_PASSWORD_FILE /run/secrets/mysql_root not found"'); finish(false); return true; } set('api', 'Healthy'); out('l-ok', ' ✔ Container insite-api-1    Healthy'); },
-    () => { set('web', 'Started'); out('l-ok', ' ✔ Container insite-web-1    Started'); out('l-in', 'INSITE is available at http://localhost:8080 (simulated)'); finish(true); return true; }
+    () => { set('web', 'Started'); out('l-ok', ' ✔ Container insite-web-1    Started'); out('l-in', 'KN Platform is available at http://localhost:8080 (simulated)'); finish(true); return true; }
   ];
   const finish = ok => {
     const mk = (n, img, s, ports, h) => D.containers.push({id: rid(12), name: `insite-${n}-1`, image: img, cmd: '', ports: ports || [], env: n === 'api' ? ['DB_HOST=mysql'] : n === 'mysql' ? ['MYSQL_ROOT_PASSWORD_FILE=/run/secrets/mysql_root'] : [], net: n === 'web' ? 'insite_front' : 'insite_back', status: s, health: h, created: Date.now()});
@@ -6387,7 +6387,7 @@ function kubectlCmd(cmd, out) {
       if (k === 'nodes') { const n = K.nodes.find(x => x.name === resName); if (!n) { out('l-er', `Error from server (NotFound): nodes "${resName}" not found`); return; } [`Name:               ${n.name}`, `Roles:              ${n.role}`, `Taints:             ${n.role === 'control-plane' ? 'node-role.kubernetes.io/control-plane:NoSchedule' : n.cordoned ? 'node.kubernetes.io/unschedulable:NoSchedule' : '<none>'}`, `Unschedulable:      ${n.cordoned}`, 'Conditions:', `  Ready              ${n.ready ? 'True    KubeletReady' : 'Unknown NodeStatusUnknown  Kubelet stopped posting node status'}`, `Addresses:          InternalIP: ${n.ip}`, `Capacity:           cpu: ${n.cpu}, memory: ${n.mem}Gi`, `Allocated resources: cpu requests ${nodeUsage(n)}m (${Math.round(nodeUsage(n) / (n.cpu * 10))}%)`, `Non-terminated Pods: ${K.pods.filter(p => p.node === n.name).length}`].forEach(l => out('', l)); return; }
       if (k === 'deployments' || k === 'statefulsets') { const d = k8sFind(resName, ns); if (!d) { out('l-er', `Error from server (NotFound): deployments.apps "${resName}" not found`); return; } [`Name:                   ${d.name}`, `Namespace:              ${d.ns}`, `Selector:               app=${d.labels.app}`, `Replicas:               ${d.replicas} desired | ${K.pods.filter(p => p.dep === d.name && p.hash === d.hash).length} updated | ${depReady(d)} available`, `StrategyType:           RollingUpdate (maxSurge 1, maxUnavailable 0)`, `Pod Template:  Image:   ${d.image}`, `Revision:               ${d.rev}`].forEach(l => out('', l)); return; }
       out('l-er', `error: describe for "${res || ''}" not simulated`); return; }
-    case 'logs': { const pn = (res || '').replace(/^pod\//, ''); const p = K.pods.find(x => x.name === pn) || (pn.startsWith('deploy/') ? K.pods.find(x => x.dep === pn.slice(7)) : null); if (!p) { out('l-er', `error: pod "${pn}" not found in namespace "${ns}"`); return; } const st = imageState(p.image); if (/ImagePull|ErrImage|ContainerCreating|Pending/.test(p.status)) { out('l-er', `Error from server (BadRequest): container "app" in pod "${p.name}" is waiting to start: ${/Image/.test(p.status) ? 'trying and failing to pull image' : 'ContainerCreating'}`); return; } if (st === 'crash') { ['INSITE worker 1.4.2 starting', 'Loading config from env...', 'Error: getaddrinfo ENOTFOUND undefined', '    at GetAddrInfoReqWrap.onlookup (node:dns:109:26)', '  (DB_HOST is undefined — ConfigMap key was renamed to DATABASE_HOST)'].forEach(l => out(/Error|undefined/.test(l) ? 'l-er' : '', l)); return; } if (st === 'oom') { ['Export started for 2026-12', 'Loaded 1,240,000 rows into memory', '<--- Last few GCs ---> FATAL ERROR: Reached heap limit'].forEach(l => out('l-er', l)); return; } if (p.dep === 'mysql') { out('', '[Server] /usr/sbin/mysqld: ready for connections. Version: \'8.4.x\''); return; } out('', `${new Date().toISOString()} INSITE ${p.image.split(':').pop()} listening on :${p.dep === 'insite-web' ? 80 : 3000}`); out('', `${new Date().toISOString()} GET /readyz 200 2ms`); return; }
+    case 'logs': { const pn = (res || '').replace(/^pod\//, ''); const p = K.pods.find(x => x.name === pn) || (pn.startsWith('deploy/') ? K.pods.find(x => x.dep === pn.slice(7)) : null); if (!p) { out('l-er', `error: pod "${pn}" not found in namespace "${ns}"`); return; } const st = imageState(p.image); if (/ImagePull|ErrImage|ContainerCreating|Pending/.test(p.status)) { out('l-er', `Error from server (BadRequest): container "app" in pod "${p.name}" is waiting to start: ${/Image/.test(p.status) ? 'trying and failing to pull image' : 'ContainerCreating'}`); return; } if (st === 'crash') { ['KN Platform worker 1.4.2 starting', 'Loading config from env...', 'Error: getaddrinfo ENOTFOUND undefined', '    at GetAddrInfoReqWrap.onlookup (node:dns:109:26)', '  (DB_HOST is undefined — ConfigMap key was renamed to DATABASE_HOST)'].forEach(l => out(/Error|undefined/.test(l) ? 'l-er' : '', l)); return; } if (st === 'oom') { ['Export started for 2026-12', 'Loaded 1,240,000 rows into memory', '<--- Last few GCs ---> FATAL ERROR: Reached heap limit'].forEach(l => out('l-er', l)); return; } if (p.dep === 'mysql') { out('', '[Server] /usr/sbin/mysqld: ready for connections. Version: \'8.4.x\''); return; } out('', `${new Date().toISOString()} KN Platform ${p.image.split(':').pop()} listening on :${p.dep === 'insite-web' ? 80 : 3000}`); out('', `${new Date().toISOString()} GET /readyz 200 2ms`); return; }
     case 'top': if (resN === 'nodes' || resN === 'node' || resN === 'no') { table([['NAME', 'CPU(cores)', 'CPU%', 'MEMORY(bytes)', 'MEMORY%']].concat(K.nodes.filter(n => n.ready).map(n => { const c = Math.round(nodeUsage(n) * 0.6 + 150); return [n.name, c + 'm', Math.round(c / (n.cpu * 10)) + '%', Math.round(n.mem * 1024 * 0.35) + 'Mi', '35%']; }))).forEach(l => out('', l)); } else { table([['NAME', 'CPU(cores)', 'MEMORY(bytes)']].concat(K.pods.filter(p => inNs(p) && p.status === 'Running').map(p => [p.name, Math.round(p.req * (0.3 + Math.random() * 0.6)) + 'm', Math.round(90 + Math.random() * 120) + 'Mi']))).forEach(l => out('', l)); } return;
     case 'scale': { const target = (res || '').includes('/') ? res.split('/')[1] : name; const rep = (args.find(x => x.startsWith('--replicas=')) || '').split('=')[1]; const d = k8sFind(target, ns); if (!d) { out('l-er', `Error from server (NotFound): deployments.apps "${target}" not found`); return; } if (rep == null || isNaN(+rep)) { out('l-er', 'error: --replicas=COUNT is required'); return; } d.replicas = Math.max(0, Math.min(20, +rep)); out('l-ok', `${d.kind === 'StatefulSet' ? 'statefulset.apps' : 'deployment.apps'}/${d.name} scaled`); save(); return; }
     case 'set': { if (res !== 'image') break; const target = (name || '').split('/')[1]; const d = k8sFind(target, ns); const kv = args[3] || ''; const img = kv.split('=')[1]; if (!d) { out('l-er', `Error from server (NotFound): deployments.apps "${target}" not found`); return; } if (!img) { out('l-er', 'error: specify CONTAINER=IMAGE, e.g. api=registry.kntech.local/insite/api:1.4.1'); return; } if (setImage(d, img)) out('l-ok', `deployment.apps/${d.name} image updated`); else out('', `deployment.apps/${d.name} unchanged`); save(); return; }
@@ -6399,7 +6399,7 @@ function kubectlCmd(cmd, out) {
     case 'delete': { const k = kind(resN); if (k === 'pods') { const p = K.pods.find(x => x.name === resName); if (!p) { out('l-er', `Error from server (NotFound): pods "${resName}" not found`); return; } p.status = 'Terminating'; p.ready = false; p.t = 2; out('', `pod "${p.name}" deleted`); out('l-mu', '(watch: the Deployment/StatefulSet controller creates a replacement)'); save(); return; } if (k === 'deployments') { const d = k8sFind(resName, ns); if (!d) { out('l-er', `Error from server (NotFound): deployments.apps "${resName}" not found`); return; } K.deps = K.deps.filter(x => x !== d); K.pods.filter(p => p.dep === d.name).forEach(p => { p.status = 'Terminating'; p.t = 2; }); out('', `deployment.apps "${d.name}" deleted`); save(); return; } break; }
     case 'cordon': case 'uncordon': { const n = K.nodes.find(x => x.name === res); if (!n) { out('l-er', `Error from server (NotFound): nodes "${res}" not found`); return; } n.cordoned = verb === 'cordon'; out('', `node/${n.name} ${verb}ed`); save(); return; }
     case 'drain': { const n = K.nodes.find(x => x.name === res); if (!n) { out('l-er', `Error from server (NotFound): nodes "${res}" not found`); return; } n.cordoned = true; out('', `node/${n.name} cordoned`); K.pods.filter(p => p.node === n.name && p.status !== 'Terminating').forEach(p => { out('', `evicting pod ${p.ns}/${p.name}`); p.status = 'Terminating'; p.ready = false; p.t = 2; }); out('l-ok', `node/${n.name} drained`); save(); return; }
-    case 'apply': { if (!args.includes('-f') && !args.some(x => x.startsWith('-f'))) { out('l-er', 'error: must specify one of -f and -k'); return; } const r = applyYaml((YED && YED.src) || MANIFESTS['Deployment + Service (INSITE API)']); out('l-mu', '(applying the manifest from the YAML Editor tab)'); r.forEach(l => out(l[0], l[1])); save(); return; }
+    case 'apply': { if (!args.includes('-f') && !args.some(x => x.startsWith('-f'))) { out('l-er', 'error: must specify one of -f and -k'); return; } const r = applyYaml((YED && YED.src) || MANIFESTS['Deployment + Service (KN Platform API)']); out('l-mu', '(applying the manifest from the YAML Editor tab)'); r.forEach(l => out(l[0], l[1])); save(); return; }
     case 'create': { if (res !== 'deployment') break; const img = (args.find(x => x.startsWith('--image=')) || '').split('=')[1]; const rep = +((args.find(x => x.startsWith('--replicas=')) || '=1').split('=')[1]); if (!name || !img) { out('l-er', 'error: required flag(s) "image" not set'); return; } if (k8sFind(name, ns)) { out('l-er', `Error from server (AlreadyExists): deployments.apps "${name}" already exists`); return; } K.deps.push({ns, name, kind: 'Deployment', image: img, replicas: rep || 1, labels: {app: name}, rev: 1, hist: [{rev: 1, image: img}], hash: rk(9), req: 100}); out('l-ok', `deployment.apps/${name} created`); save(); return; }
     case 'expose': { const target = (res || '').includes('/') ? res.split('/')[1] : name; const port = (args.find(x => x.startsWith('--port=')) || '=80').split('=')[1]; if (!k8sFind(target, ns)) { out('l-er', `Error from server (NotFound): deployments.apps "${target}" not found`); return; } if (!K.svcs.find(s => s.name === target && s.ns === ns)) K.svcs.push({ns, name: target, type: 'ClusterIP', ip: `10.96.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`, ports: port + '/TCP', sel: {app: target}}); out('l-ok', `service/${target} exposed`); save(); return; }
   }
@@ -6475,7 +6475,7 @@ let LAB_TAB = 'docker', DF = null, YED = null, K8S_TIMER = null;
 function viewPlayground(el) {
   setCrumbs([['DevOps Labs']]); labInit();
   const tabs = [['docker', 'Docker Terminal', 'terminal'], ['df', 'Dockerfile Builder', 'file'], ['compose', 'Compose Stack', 'layers'], ['cluster', 'Cluster Dashboard', 'helm'], ['kubectl', 'kubectl Terminal', 'terminal'], ['yaml', 'YAML Editor', 'pen'], ['trouble', 'Troubleshooting Lab', 'alert']];
-  el.innerHTML = `<div class="ph"><div><div class="eyebrow">Practice</div><h1>Docker & Kubernetes Labs</h1><p>Type real docker and kubectl commands, build Dockerfiles, run the INSITE Compose stack and operate a simulated Kubernetes cluster.</p></div><div class="row"><span class="sim">${ic('alert', 'sm')} SIMULATION ONLY</span><button class="btn sm ghost" id="labreset">${ic('refresh', 'sm')} Reset labs</button></div></div>
+  el.innerHTML = `<div class="ph"><div><div class="eyebrow">Practice</div><h1>Docker & Kubernetes Labs</h1><p>Type real docker and kubectl commands, build Dockerfiles, run the KN Platform Compose stack and operate a simulated Kubernetes cluster.</p></div><div class="row"><span class="sim">${ic('alert', 'sm')} SIMULATION ONLY</span><button class="btn sm ghost" id="labreset">${ic('refresh', 'sm')} Reset labs</button></div></div>
   <div class="tabs" id="pgtabs">${tabs.map(t => `<button data-t="${t[0]}" class="${LAB_TAB === t[0] ? 'on' : ''}">${ic(t[2], 'sm')}${t[1]}</button>`).join('')}</div><div id="pgbody"></div>`;
   $('#pgtabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; LAB_TAB = b.dataset.t; $$('#pgtabs button').forEach(x => x.classList.toggle('on', x === b)); drawLab(); };
   $('#labreset').onclick = () => modal('Reset all labs?', 'Clears simulated images, containers, volumes and the Kubernetes cluster state back to the starting point.', 'Reset labs', () => { S.lab = null; labInit(); toast('Labs reset', 'ok'); drawLab(); }, true);
@@ -6510,7 +6510,7 @@ function labDockerfile(b) {
   $('#bld').onclick = () => { const cons = $('#bout'); cons.innerHTML = ''; const r = simulateBuild(ta.value, $('#dftag').value.trim()); let k = 0; const step = () => { if (!document.body.contains(cons)) return; if (k < r.lines.length) { const d = document.createElement('div'); d.className = r.lines[k][0]; d.textContent = r.lines[k][1]; cons.appendChild(d); cons.scrollTop = cons.scrollHeight; k++; setTimeout(step, 120); } else { save(); toast(r.ok ? 'Image built (simulated) — try "docker images" in the Docker Terminal' : 'Build failed', r.ok ? 'ok' : 'er'); } }; step(); };
 }
 function labCompose(b) {
-  b.innerHTML = SIM_BANNER + `<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="card"><div class="row between"><h3>compose.yaml — INSITE stack</h3><span class="tiny muted">read-only example</span></div>${codeBlock(COMPOSE_INSITE, 'yaml', 'compose.yaml')}</div>
+  b.innerHTML = SIM_BANNER + `<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="card"><div class="row between"><h3>compose.yaml — KN Platform stack</h3><span class="tiny muted">read-only example</span></div>${codeBlock(COMPOSE_KN Platform, 'yaml', 'compose.yaml')}</div>
   <div><div class="card"><div class="row wrap between"><div class="row wrap"><label class="small"><b>Scenario</b></label><select class="inp" id="cscen"><option value="healthy">Healthy start</option><option value="dbfail">MySQL unhealthy (missing secret)</option><option value="apicrash">API crashes on start</option></select></div><div class="row"><button class="btn pri" id="cup">${ic('play', 'sm')} docker compose up -d</button><button class="btn" id="cdown">${ic('stop', 'sm')} down</button></div></div>
     <div class="grid g3 mt16" id="csvc">${['mysql', 'api', 'web'].map(s => `<div class="stg pending" id="cs-${s}"><div class="sn">SERVICE</div><b>${s}</b><div class="ss" data-s>${ic('clock', 'sm')} Not started</div><div class="tm">${s === 'web' ? 'depends_on api (healthy)' : s === 'api' ? 'depends_on mysql (healthy)' : 'volume mysql-data'}</div></div>`).join('')}</div>
     <div class="row between mt16"><b>Output</b><span class="sim">SIMULATED</span></div><div class="console mt8" id="cout" style="height:230px">Choose a scenario and run "up". Watch depends_on + healthchecks control the start order.</div></div>
@@ -6562,7 +6562,7 @@ function labKubectl(b) {
   setTimeout(() => t.focus(), 50);
 }
 function labYaml(b) {
-  if (!YED) YED = {ex: 'Deployment + Service (INSITE API)', src: MANIFESTS['Deployment + Service (INSITE API)']};
+  if (!YED) YED = {ex: 'Deployment + Service (KN Platform API)', src: MANIFESTS['Deployment + Service (KN Platform API)']};
   b.innerHTML = SIM_BANNER + `<div class="grid" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)">
   <div><div class="row wrap mb8"><select class="inp" id="ysel" style="flex:1">${Object.keys(MANIFESTS).map(k => `<option ${k === YED.ex ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select><button class="btn ghost sm" id="ycpy">${ic('copy', 'sm')} Copy</button></div>
     <div class="editor"><div class="gut" id="gut"></div><div class="area"><pre id="edhl" aria-hidden="true"></pre><textarea id="ed" spellcheck="false" aria-label="YAML editor">${esc(YED.src)}</textarea></div></div>
@@ -6584,7 +6584,7 @@ NAME                           READY   STATUS             RESTARTS      AGE
 insite-worker-6c8d9f7b4-k2x9p  0/1     CrashLoopBackOff   5 (40s ago)   4m
 
 $ kubectl -n insite-qa logs insite-worker-6c8d9f7b4-k2x9p --previous
-INSITE worker 1.4.2 starting
+KN Platform worker 1.4.2 starting
 Error: getaddrinfo ENOTFOUND undefined
     at GetAddrInfoReqWrap.onlookup (node:dns:109:26)`, q: 'Why is the worker crashing and how do you fix it?', cause: 'The app reads DB_HOST, but the ConfigMap key was renamed to DATABASE_HOST in release 1.4.2, so the hostname is "undefined" and the process exits with code 1.', fix: 'Roll back (kubectl rollout undo) to restore service, then align the ConfigMap key and code, add config validation at startup, and test ConfigMap changes in CI.'},
   {t: 'ImagePullBackOff', sym: `$ kubectl -n insite-qa describe pod insite-report-5b4c-xyz
@@ -6621,11 +6621,11 @@ function labTrouble(b) {
    ===================================================================== */
 const TICKETS = [
   ['KN-301', 'Lint the "Needs improvement" Dockerfile in the Labs until it scores 100.', 'playground', 'Beginner'],
-  ['KN-302', 'Run the INSITE Compose stack, break it with the "MySQL unhealthy" scenario and explain why api never started.', 'playground', 'Intermediate'],
+  ['KN-302', 'Run the KN Platform Compose stack, break it with the "MySQL unhealthy" scenario and explain why api never started.', 'playground', 'Intermediate'],
   ['KN-303', 'In the kubectl Terminal, scale insite-api to 5 and find which nodes the pods landed on.', 'playground', 'Intermediate'],
   ['KN-304', 'Release 1.4.2-crash, diagnose CrashLoopBackOff with describe/logs, and roll back.', 'playground', 'Advanced'],
   ['KN-305', 'Fix the "selector mismatch" manifest in the YAML Editor so it validates and applies.', 'playground', 'Advanced'],
-  ['KN-306', 'Decide: Kustomize overlays or Helm values for INSITE? Write your reasoning in Notes.', 'notes', 'Advanced']
+  ['KN-306', 'Decide: Kustomize overlays or Helm values for KN Platform? Write your reasoning in Notes.', 'notes', 'Advanced']
 ];
 let WP_TAB = 'overview';
 function viewWorkplace(el) {
@@ -6639,7 +6639,7 @@ function viewWorkplace(el) {
 }
 function drawWp() {
   const b = $('#wbody'); b.onclick = null; b.onchange = null;
-  if (WP_TAB === 'overview') b.innerHTML = `<div class="grid g2"><div class="card"><h3>${ic('office', 'sm')} ${esc(WORK.company)}</h3><p class="small">KN builds <b>INSITE</b>, an internal analytics web app. The team moved from VMs to containers (Docker, Compose for development) and now runs QA and PROD on Kubernetes.</p><div class="tbwrap"><table class="tb"><tbody><tr><td>Frontend</td><td>React + TypeScript → <code>insite/web</code> (nginx)</td></tr><tr><td>Backend</td><td>Node.js API → <code>insite/api</code>, worker → <code>insite/worker</code></td></tr><tr><td>Database</td><td>MySQL 8.4 (StatefulSet in QA; managed in PROD)</td></tr><tr><td>Registry</td><td><code>${WORK.registry}</code> (Harbor-style, fictional)</td></tr><tr><td>Cluster</td><td><code>${WORK.cluster.name}</code> — ${esc(WORK.cluster.version)}</td></tr><tr><td>Delivery</td><td>Jenkins builds images → Helm (DEV) / Argo CD GitOps (QA, PROD)</td></tr><tr><td>Repo</td><td><code>github.com/kntech-demo/insite-demo</code> + <code>kn-gitops</code></td></tr></tbody></table></div></div>
+  if (WP_TAB === 'overview') b.innerHTML = `<div class="grid g2"><div class="card"><h3>${ic('office', 'sm')} ${esc(WORK.company)}</h3><p class="small">KN builds <b>KN Platform</b>, an internal analytics web app. The team moved from VMs to containers (Docker, Compose for development) and now runs QA and PROD on Kubernetes.</p><div class="tbwrap"><table class="tb"><tbody><tr><td>Frontend</td><td>React + TypeScript → <code>insite/web</code> (nginx)</td></tr><tr><td>Backend</td><td>Node.js API → <code>insite/api</code>, worker → <code>insite/worker</code></td></tr><tr><td>Database</td><td>MySQL 8.4 (StatefulSet in QA; managed in PROD)</td></tr><tr><td>Registry</td><td><code>${WORK.registry}</code> (Harbor-style, fictional)</td></tr><tr><td>Cluster</td><td><code>${WORK.cluster.name}</code> — ${esc(WORK.cluster.version)}</td></tr><tr><td>Delivery</td><td>Jenkins builds images → Helm (DEV) / Argo CD GitOps (QA, PROD)</td></tr><tr><td>Repo</td><td><code>github.com/kntech-demo/insite-demo</code> + <code>kn-gitops</code></td></tr></tbody></table></div></div>
     <div class="card"><h3>${ic('user', 'sm')} Team (fictional)</h3>${WORK.team.map(t => `<div class="act"><div class="ai p">${ic('user', 'sm')}</div><div><b>${esc(t[0])}</b><div class="tiny muted">${esc(t[1])}</div></div></div>`).join('')}<h3 class="mt16">Delivery flow</h3>${flowHTML(['git push', 'Jenkins: build image', 'scan + sign', 'push to registry', 'GitOps PR', 'Argo CD sync', 'pods rolled out'])}</div></div>`;
   if (WP_TAB === 'infra') b.innerHTML = `<div class="card"><h3>Kubernetes cluster ${WORK.cluster.name}</h3><div class="infra mt12">${WORK.nodes.map(n => `<div class="node ${n.role !== 'worker' ? 'ctl' : ''}"><h4>${ic(n.role !== 'worker' ? 'server' : 'cpu', 'sm')} ${n.name}</h4><code>${n.ip}</code><div class="tiny muted mt8">${n.role} · ${n.cpu} vCPU · ${n.mem} GiB · ${esc(WORK.cluster.runtime)}</div></div>`).join('')}<div class="node"><h4>${ic('package', 'sm')} ${WORK.registry}</h4><code>projects: insite, base, dockerhub-proxy</code><div class="tiny muted mt8">vulnerability scanning · robot accounts · tag immutability for releases</div></div></div>
     ${flowHTML(['Users', 'LoadBalancer', 'kn-gateway (Gateway API)', 'HTTPRoute insite', 'Service insite-web / insite-api', 'Pods'])}</div>
